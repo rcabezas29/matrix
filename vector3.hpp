@@ -1,6 +1,7 @@
 #pragma once
 
 #include <matrix.hpp>
+#include <vector>
 
 template <typename T>
 class vector3 : public matrix<T, 1, 3>
@@ -59,4 +60,19 @@ class vector3 : public matrix<T, 1, 3>
 			this->y /= this->get_module();
 			this->z /= this->get_module();
 		}
+
+		float	cos(const vector3 &u) const { return this->dot_product(u) / (u.get_module() * this->get_module()); }
+		
+		float	sin(const vector3 &u) const { return 1 - this->cos(u); }
 };
+
+template <typename T>
+vector3<T>	linear_combination(const std::vector<vector3<T>> &u, std::vector<T>	coefs)
+{
+	static_assert(u.size() == coefs.size(), "Not same size for vectors and coefs in linear combination");
+	vector3<T>	res;
+
+	for (size_t	i = 0; i < u.size(); ++i)
+		res += u[i] * coefs[i];
+	return res;
+}

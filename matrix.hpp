@@ -274,6 +274,27 @@ class matrix
 			}
 			return inv;
 		}
+
+		matrix	lerp(const matrix &v, T t) const
+		{
+			matrix result;
+
+			for (int i = 0; i < this->_cols; ++i)
+				for (int j = 0; j < this->_rows; ++j)
+					result[i][j] = this->_m[i][j] + t * (v[i][j] - this->_m[i][j]);
+
+			return result;
+		}
+
+		T	trace(void) const
+		{
+			static_assert(Rows == C, "Trace can only be given in a square matrix");
+			T	res = T{};
+
+			for (int i = 0; i < this->_rows; ++i)
+				res += this->_m[i][i];
+			return res;
+		}
 };
 
 template <typename T, int Cols, int Rows>
