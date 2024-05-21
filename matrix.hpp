@@ -1,0 +1,290 @@
+#pragma once
+
+#include <iostream>
+#include <stdexcept>
+#include <utility>
+#include <cmath>
+
+template <typename T, int Cols, int Rows>
+class matrix
+{
+	protected:
+		T	_m[Cols][Rows];
+		int	_cols = Cols;
+		int	_rows = Rows;
+
+
+
+		template <int N>
+		typename std::enable_if<N == 1, T>::type
+		determinant_helper(const matrix<T, N, N>& mat) const
+		{
+			return mat[0][0];
+		}
+
+		template <int N>
+		typename std::enable_if<N == 2, T>::type
+		determinant_helper(const matrix<T, N, N>& mat) const
+		{
+			return mat[0][0] * mat[1][1] - mat[1][0] * mat[0][1];
+		}
+
+		template <int N>
+		typename std::enable_if<(N > 2), T>::type
+		determinant_helper(const matrix<T, N, N>& mat) const
+		{
+			T	det = T{};
+			for (int col = 0; col < N; ++col)
+			{
+				matrix<T, N - 1, N - 1> submatrix;
+				for (int subCol = 0; subCol < N - 1; ++subCol)
+					for (int subRow = 0; subRow < N - 1; ++subRow)
+						submatrix[subCol][subRow] = mat[subCol < col ? subCol : subCol + 1][subRow + 1];
+				T	subDet = determinant_helper(submatrix);
+				if (col % 2 == 0)
+					det += mat[col][0] * subDet;
+				else
+					det -= mat[col][0] * subDet;
+			}
+			return det;
+		}
+
+	public:
+		matrix(void)
+		{
+			for (int i = 0; i < this->_cols * this->_rows; ++i)
+				this->_m[i / this->_rows][i % this->_rows] = 0;
+		}
+
+		matrix(int *m)
+		{
+			for (int i = 0; i < this->_cols * this->_rows; ++i)
+				this->_m[i / this->_rows][i % this->_rows] = m[i];
+		}
+
+		matrix(const matrix &copy)
+		{
+			for (int i = 0; i < this->_cols; ++i)
+				for (int j = 0; j < this->_rows; ++j)
+					this->_m[i][j] = copy[i][j];
+		}
+
+		matrix	&operator=(const matrix &other)
+		{
+			for (int i = 0; i < this->_cols; ++i)
+				for (int j = 0; j < this->_rows; ++j)
+					other[i][j] = this->_m[i][j];
+		}
+
+		virtual ~matrix(void) {}
+
+		const T	(&get_values() const) [Cols][Rows] { return _m; }
+		int	get_rows(void) const { return this->_rows; }
+		int	get_columns(void) const { return this->_cols; }
+
+		matrix	operator+(const float &b) const
+		{
+			matrix	ret = *this;
+
+			for (int i = 0; i < this->_cols; ++i)
+				for (int j = 0; j < this->_rows; ++j)
+					ret[i][j] += b;
+			return ret;
+		}
+
+		matrix	operator-(const float &b) const
+		{
+			matrix	ret = *this;
+
+			for (int i = 0; i < this->_cols; ++i)
+				for (int j = 0; j < this->_rows; ++j)
+					ret[i][j] -= b;
+			return ret;
+		}
+
+		matrix	operator*(const float &b) const
+		{
+			matrix	ret = *this;
+
+			for (int i = 0; i < this->_cols; ++i)
+				for (int j = 0; j < this->_rows; ++j)
+					ret[i][j] *= b;
+			return ret;
+		}
+
+		matrix	operator/(const float &b) const
+		{
+			matrix	ret = *this;
+
+			for (int i = 0; i < this->_cols; ++i)
+				for (int j = 0; j < this->_rows; ++j)
+					ret[i][j] /= b;
+			return ret;
+		}
+
+		matrix	operator+=(const float &b)
+		{
+			for (int i = 0; i < this->_cols; ++i)
+				for (int j = 0; j < this->_rows; ++j)
+					this->_m[i][j] += b;
+			return *this;
+		}
+
+		matrix	operator-=(const float &b)
+		{
+			for (int i = 0; i < this->_cols; ++i)
+				for (int j = 0; j < this->_rows; ++j)
+					this->_m[i][j] -= b;
+			return *this;
+		}
+
+		matrix	operator*=(const float &b)
+		{
+			for (int i = 0; i < this->_cols; ++i)
+				for (int j = 0; j < this->_rows; ++j)
+					this->_m[i][j] *= b;
+			return *this;
+		}
+
+		matrix	operator/=(const float &b)
+		{
+			for (int i = 0; i < this->_cols; ++i)
+				for (int j = 0; j < this->_rows; ++j)
+					this->_m[i][j] /= b;
+			return *this;
+		}
+
+		T	*operator[](int const &n) { return this->_m[n]; }
+		const T	*operator[](int const &n) const { return this->_m[n]; }
+
+		bool	operator==(matrix const &second) const
+		{
+			for (int i = 0; i < this->_cols; ++i)
+				for (int j = 0; j < this->_rows; ++j)
+					if (this->_m[i][j] != second[i][j])
+						return false;
+			return true;
+		}
+
+		bool	operator!=(matrix const &second) const
+		{
+			for (int i = 0; i < this->_cols; ++i)
+				for (int j = 0; j < this->_rows; ++j)
+					if (this->_m[i][j] == second[i][j])
+						return false;
+			return true;
+		}
+
+		template <int C, int R>
+		matrix<T, Cols, R>	operator*(const matrix<T, C, R> &other) const
+		{
+			static_assert(Rows == C, "Unable to multiply this matrices");
+			matrix<T, Cols, R> result;
+
+			for (int i = 0; i < Cols; ++i)
+				for (int j = 0; j < R; ++j)
+					for (int k = 0; k < C; ++k)
+						result[i][j] += this->_m[i][k] * other[k][j];
+			return result;
+		}
+
+		matrix	operator+(const matrix &other) const
+		{
+			matrix	result;
+
+			for (int i = 0; i < this->_cols; ++i)
+				for (int j = 0; j < this->_rows; ++j)
+					result[i][j] = this->_m[i][j] + other[i][j];
+			return result;
+		}
+	
+		matrix	operator-(const matrix &other) const
+		{
+			matrix	result;
+
+			for (int i = 0; i < this->_cols; ++i)
+				for (int j = 0; j < this->_rows; ++j)
+					result[i][j] = this->_m[i][j] - other[i][j];
+			return result;
+		}
+
+		matrix<T, Rows, Cols>	transpose(void) const
+		{
+			matrix<T, Rows, Cols>	tr;
+
+			for (int i = 0; i < Cols; ++i)
+				for (int j = 0; j < Rows; ++j)
+					tr[j][i] = this->_m[i][j];
+			return tr;
+		}
+
+		T	determinant(void) const
+		{
+			static_assert(Rows == Cols, "Impossible to compute determinant of this matrix");
+        	return determinant_helper(*this);
+    	}
+
+		matrix	inverse() const
+		{
+			static_assert(Cols == Rows, "Matrix must be square to find its inverse");
+			matrix	aux = *this;
+			matrix	inv;
+
+			for (int i = 0; i < Cols; ++i)
+				for (int j = 0; j < Rows; ++j)
+					inv[i][j] = (i == j) ? T(1) : T(0);
+
+			for (int i = 0; i < this->_rows; i++)
+			{
+				int pivot = i;
+
+				for (int j = i + 1; j < this->_rows; j++)
+					if (std::abs(aux._m[j][i]) > std::abs(aux._m[pivot][i]))
+						pivot = j;
+				if (pivot != i)
+				{
+					for (int k = 0; k < this->_cols; k++)
+					{
+						std::swap(aux[pivot][k], aux[i][k]);
+						std::swap(inv[pivot][k], inv[i][k]);
+					}
+				}
+				if (aux[i][i] == 0)
+					throw std::runtime_error("Matrix is singular and cannot be inverted");
+
+				T	pivotValue = aux[i][i];
+				for (int k = 0; k < this->_cols; k++)
+				{
+					aux[i][k] /= pivotValue;
+					inv[i][k] /= pivotValue;
+				}
+
+				for (int j = 0; j < this->_rows; j++)
+				{
+					if (j != i)
+					{
+						T factor = aux[j][i];
+						for (int k = 0; k < this->_cols; k++)
+						{
+							aux[j][k] -= factor * aux[i][k];
+							inv[j][k] -= factor * inv[i][k];
+						}
+					}
+				}
+			}
+			return inv;
+		}
+};
+
+template <typename T, int Cols, int Rows>
+std::ostream &operator<<(std::ostream &out, const matrix<T, Cols, Rows> &m)
+{
+	for (int i = 0; i < m.get_columns(); ++i)
+	{
+		out << "[";
+		for (int j = 0; j < m.get_rows(); ++j)
+			out << m.get_values()[i][j] << " ";
+		out << "]" << std::endl; 
+	}
+	return out;
+}
