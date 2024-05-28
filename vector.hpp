@@ -117,4 +117,7 @@ namespace	ft
 		return res;
 	}
 
+	template <typename T, int Rows>
+	float	angle_cos(const vector<T, Rows> &a, const vector<T, Rows> &b) { return a.dot_product(b) / (b.norm() * a.norm()); }
 };
+

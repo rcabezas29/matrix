@@ -4,6 +4,7 @@
 #include <stdexcept>
 #include <utility>
 #include <cmath>
+#include <cassert>
 
 namespace	ft
 {
@@ -28,7 +29,7 @@ namespace	ft
 			typename std::enable_if<N == 2, T>::type
 			determinant_helper(const matrix<T, N, N>& mat) const
 			{
-				return mat[0][0] * mat[1][1] - mat[1][0] * mat[0][1];
+				return std::fma(mat[0][0], mat[1][1], -(mat[1][0] * mat[0][1]));
 			}
 
 			template <int N>
@@ -44,9 +45,9 @@ namespace	ft
 							submatrix[subCol][subRow] = mat[subCol < col ? subCol : subCol + 1][subRow + 1];
 					T	subDet = determinant_helper(submatrix);
 					if (col % 2 == 0)
-						det += mat[col][0] * subDet;
+						det = std::fma(mat[col][0], subDet, det);
 					else
-						det -= mat[col][0] * subDet;
+						det = std::fma(-mat[col][0], subDet, det);
 				}
 				return det;
 			}
@@ -88,7 +89,8 @@ namespace	ft
 			{
 				for (int i = 0; i < this->_cols; ++i)
 					for (int j = 0; j < this->_rows; ++j)
-						other[i][j] = this->_m[i][j];
+						this->_m[i][j] = other[i][j];
+				return *this;
 			}
 
 			virtual ~matrix(void) {}
@@ -255,13 +257,13 @@ namespace	ft
 
 			T	determinant(void) const
 			{
-				static_assert(this->is_square(), "Impossible to compute determinant of this matrix");
-				return determinant_helper(*this);
+				assert(this->is_square() && "Impossible to compute determinant of this matrix");
+				return this->determinant_helper(*this);
 			}
 
 			matrix	inverse() const
 			{
-				static_assert(this->is_square(), "Matrix must be square to find its inverse");
+				assert(this->is_square() && "Matrix must be square to find its inverse");
 				matrix	aux = *this;
 				matrix	inv;
 
@@ -317,7 +319,7 @@ namespace	ft
 
 			T	trace(void) const
 			{
-				static_assert(this->is_square(), "Trace can only be given in a square matrix");
+				assert(this->is_square() && "Trace can only be given in a square matrix");
 				T	res = T{};
 
 				for (int i = 0; i < this->_rows; ++i)

@@ -35,7 +35,8 @@ namespace	ft
 			vector3	&operator=(const vector3 &other)
 			{
 				for (int i = 0; i < 3; ++i)
-					other[0][i] = this->_m[i];
+					this->_m[0][i] = other[i];
+				return *this;
 			}
 
 			virtual ~vector3(void) {}
