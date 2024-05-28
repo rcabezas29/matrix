@@ -48,8 +48,8 @@ int	main(void)
 	//	Linear Interpolation
 	//
 
-	ft::matrix<float, 1, 2>	v3 = {{2., 1.}};
-	ft::matrix<float, 1, 2>	u3 = {{4., 2.}};
+	ft::vector<float, 2>	v3 = {{2., 1.}};
+	ft::vector<float, 2>	u3 = {{4., 2.}};
 
 	ft::matrix<float, 2, 2> m3 = {
 		{2., 1.},
@@ -70,7 +70,39 @@ int	main(void)
 	
 
 	std::cout << "---------------------------" << std::endl;
+
+
+	//
+	//	Dot Product
+	//
+
+	ft::vector<float, 3>	u4 = {0., 0.};
+	ft::vector<float, 3>	v4 = {1., 1.};
+	std::cout << u4.dot_product(v4) << std::endl;
+
+	u4 = {1., 1.};
+	v4 = {1., 1.};
+	std::cout << u4.dot_product(v4) << std::endl;
+
+	u4 = {-1., 6.};
+	v4 = {3., 2.};
+	std::cout << u4.dot_product(v4) << std::endl;
+
+
 	std::cout << "---------------------------" << std::endl;
+
+	//
+	//	Norm
+	//
+
+	ft::vector<float, 3>	u5 = {0., 0., 0.};
+	ft::vector<float, 3>	v5 = {1., 2., 3};
+	ft::vector<float, 3>	w5 = {-1., -2.};
+
+	std::cout << u5.norm_1() << ", " << u5.norm() << ", " << u5.norm_inf() << std::endl;
+	std::cout << v5.norm_1() << ", " << v5.norm() << ", " << v5.norm_inf() << std::endl;
+	std::cout << w5.norm_1() << ", " << w5.norm() << ", " << w5.norm_inf() << std::endl;
+
 	std::cout << "---------------------------" << std::endl;
 	std::cout << "---------------------------" << std::endl;
 }

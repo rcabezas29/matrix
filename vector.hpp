@@ -3,6 +3,7 @@
 #include <matrix.hpp>
 #include <vector>
 #include <cassert>
+#include <algorithm>
 
 namespace	ft
 {
@@ -35,10 +36,17 @@ namespace	ft
 					this->_m[0][i] = copy[i];
 			}
 
+			vector(const matrix<T, 1, Rows> &m)
+			{
+				for (int i = 0; i < Rows; ++i)
+					this->_m[0][i] = m[0][i];
+			}
+
 			vector	&operator=(const vector &other)
 			{
 				for (int i = 0; i < Rows; ++i)
-					other[0][i] = this->_m[i];
+					this->_m[0][i] = other[i];
+				return *this;
 			}
 
 			virtual ~vector(void) {}
@@ -48,27 +56,47 @@ namespace	ft
 
 			T	dot_product(const vector &b) const
 			{
-				static_assert(this->size() == b.size(), "Vectors must be of the same size for dot product");
+				assert(this->size() == b.size() && "Vectors must be of the same size for dot product");
 				T	result = T{};
 
 				for (int i = 0; i < Rows; ++i)
-					result = std::fma(this->_m[i], b[i], result);
+					result = std::fma(this->_m[0][i], b[i], result);
         		return result;
 			}
 
-			T	get_module(void) const
+			T	norm(void) const
 			{
 				T sum_of_squares = T{};
 
 				for (size_t i = 0; i < Rows; ++i)
-					sum_of_squares = std::fma(this->_m[i], this->_m[i], sum_of_squares);
+					sum_of_squares = std::fma(this->_m[0][i], this->_m[0][i], sum_of_squares);
 				return std::sqrt(sum_of_squares);
+			}
+
+			T	norm_1(void) const
+			{
+				T	sum{};
+
+				for (size_t i = 0; i < Rows; ++i)
+					sum += this->_m[0][i];
+				return std::abs(sum);
+			}
+
+			T	norm_inf(void) const
+			{
+				return std::abs(
+					*std::max_element(
+						this->_m[0],
+						this->_m[0] + Rows,
+						[](const int& a, const int& b) { return abs(a) < abs(b); }
+					)
+				);
 			}
 
 			void	normalize(void)
 			{
 				for (int i = 0; i < Rows; ++i)
-					this->_m[i] /= this->get_module();
+					this->_m[0][i] /= this->norm();
 			}
 	};
 

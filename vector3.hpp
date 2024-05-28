@@ -46,7 +46,7 @@ namespace	ft
 				return (v);
 			}
 
-			float	cos(const vector3 &u) const { return this->dot_product(u) / (u.get_module() * this->get_module()); }
+			float	cos(const vector3 &u) const { return this->dot_product(u) / (u.norm() * this->norm()); }
 			
 			float	sin(const vector3 &u) const { return 1 - this->cos(u); }
 	};
