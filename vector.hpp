@@ -98,6 +98,14 @@ namespace	ft
 				for (int i = 0; i < Rows; ++i)
 					this->_m[0][i] /= this->norm();
 			}
+
+			vector	normalized(void) const
+			{
+				vector	n = *this;
+				for (int i = 0; i < Rows; ++i)
+					n[i] /= this->norm();
+				return n;
+			}
 	};
 
 	template <typename T, int Rows>

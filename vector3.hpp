@@ -32,6 +32,12 @@ namespace	ft
 					this->_m[0][i] = copy[i];
 			}
 
+			vector3(const vector<float, 3> &copy)
+			{
+				for (int i = 0; i < 3; ++i)
+					this->_m[0][i] = copy[i];
+			}
+
 			vector3	&operator=(const vector3 &other)
 			{
 				for (int i = 0; i < 3; ++i)
@@ -41,7 +47,7 @@ namespace	ft
 
 			virtual ~vector3(void) {}
 
-			vector3	cross_product(const vector3 &b)
+			vector3	cross_product(const vector3 &b) const
 			{
 				vector3	v(this->y * b.z - this->z * b.y, this->z * b.x - this->x * b.z, this->x * b.y - this->y * b.x);
 				return (v);
@@ -50,5 +56,19 @@ namespace	ft
 			float	cos(const vector3 &u) const { return this->dot_product(u) / (u.norm() * this->norm()); }
 			
 			float	sin(const vector3 &u) const { return 1 - this->cos(u); }
+
+			bool  are_parallel(const vector3 &second) const
+			{
+				return (
+					!(this->y * second.z - this->z * second.y) &&
+					!(this->z * second.x - this->x * second.z) &&
+					!(this->x * second.y - this->y * second.x)
+				);
+			}
+
+			vector3	rrf(vector3 k, float angle) const
+			{
+				return	vector3(*this * cos(angle) + (k.cross_product(*this)) * sin(angle) + k * (k.dot_product(*this) * (1 - cos(angle))));
+			}
 	};
 };
