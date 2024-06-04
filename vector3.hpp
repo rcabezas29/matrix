@@ -71,4 +71,11 @@ namespace	ft
 				return	vector3(*this * cos(angle) + (k.cross_product(*this)) * sin(angle) + k * (k.dot_product(*this) * (1 - cos(angle))));
 			}
 	};
+
+	template <typename T>
+	std::ostream &operator<<(std::ostream &out, const ft::vector3<T> &m)
+	{
+		out << "(" << m[0] << ", " << m[1] << ", " << m[2] << ")"; 
+		return out;
+	}
 };
