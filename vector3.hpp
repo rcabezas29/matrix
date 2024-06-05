@@ -38,6 +38,13 @@ namespace	ft
 					this->_m[0][i] = copy[i];
 			}
 
+			vector3(const matrix<T, 1, 3> &copy)
+			{
+				x = copy[0][0];
+				y = copy[0][1];
+				z = copy[0][2];
+			}
+
 			vector3	&operator=(const vector3 &other)
 			{
 				for (int i = 0; i < 3; ++i)
