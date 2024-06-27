@@ -80,6 +80,8 @@ namespace	ft
 
 			matrix(const matrix &copy)
 			{
+				this->_cols = copy.get_columns();
+				this->_rows = copy.get_rows();
 				for (int i = 0; i < this->_cols; ++i)
 					for (int j = 0; j < this->_rows; ++j)
 						this->_m[i][j] = copy[i][j];
@@ -87,6 +89,8 @@ namespace	ft
 
 			matrix	&operator=(const matrix &other)
 			{
+				this->_cols = other.get_columns();
+				this->_rows = other.get_rows();
 				for (int i = 0; i < this->_cols; ++i)
 					for (int j = 0; j < this->_rows; ++j)
 						this->_m[i][j] = other[i][j];
@@ -129,7 +133,7 @@ namespace	ft
 
 				for (int i = 0; i < this->_cols; ++i)
 					for (int j = 0; j < this->_rows; ++j)
-						ret[i][j] *= b;
+						ret[i][j] = std::fma(ret[i][j], b, ret[i][j]);
 				return ret;
 			}
 
@@ -163,7 +167,7 @@ namespace	ft
 			{
 				for (int i = 0; i < this->_cols; ++i)
 					for (int j = 0; j < this->_rows; ++j)
-						this->_m[i][j] *= b;
+						this->_m[i][j] = std::fma(this->_m[i][j], b, this->_m[i][j]);
 				return *this;
 			}
 
@@ -255,17 +259,17 @@ namespace	ft
 				return tr;
 			}
 
+			template <int R = Rows, int C = Cols, typename std::enable_if<R == C, int>::type = 0>
 			T	determinant(void) const
 			{
-				assert(this->is_square() && "Impossible to compute determinant of this matrix");
 				return this->determinant_helper(*this);
 			}
 
+			template <int R = Rows, int C = Cols, typename std::enable_if<R == C, int>::type = 0>
 			matrix	inverse() const
 			{
-				assert(this->is_square() && "Matrix must be square to find its inverse");
-				matrix	aux = *this;
-				matrix	inv;
+				matrix aux = *this;
+				matrix inv;
 
 				for (int i = 0; i < Cols; ++i)
 					for (int j = 0; j < Rows; ++j)
@@ -274,7 +278,6 @@ namespace	ft
 				for (int i = 0; i < this->_rows; i++)
 				{
 					int pivot = i;
-
 					for (int j = i + 1; j < this->_rows; j++)
 						if (std::abs(aux._m[j][i]) > std::abs(aux._m[pivot][i]))
 							pivot = j;
@@ -286,16 +289,16 @@ namespace	ft
 							std::swap(inv[pivot][k], inv[i][k]);
 						}
 					}
+
 					if (aux[i][i] == 0)
 						throw std::runtime_error("Matrix is singular and cannot be inverted");
 
-					T	pivotValue = aux[i][i];
+					T pivotValue = aux[i][i];
 					for (int k = 0; k < this->_cols; k++)
 					{
 						aux[i][k] /= pivotValue;
 						inv[i][k] /= pivotValue;
 					}
-
 					for (int j = 0; j < this->_rows; j++)
 					{
 						if (j != i)
@@ -303,8 +306,8 @@ namespace	ft
 							T factor = aux[j][i];
 							for (int k = 0; k < this->_cols; k++)
 							{
-								aux[j][k] -= factor * aux[i][k];
-								inv[j][k] -= factor * inv[i][k];
+								aux[j][k] = std::fma(-factor, aux[i][k], aux[j][k]);
+								inv[j][k] = std::fma(-factor, inv[i][k], inv[j][k]);
 							}
 						}
 					}
@@ -315,15 +318,77 @@ namespace	ft
 			matrix	lerp(const matrix &v, T t) const
 			{
 				return *this + t * (v - *this);
+				// return std::fma(t, v - *this, *this);
 			}
 
+			template <int R = Rows, int C = Cols, typename std::enable_if<R == C, int>::type = 0>
 			T	trace(void) const
 			{
-				assert(this->is_square() && "Trace can only be given in a square matrix");
 				T	res = T{};
 
 				for (int i = 0; i < this->_rows; ++i)
 					res += this->_m[i][i];
+				return res;
+			}
+
+			matrix	row_echelon(void) const
+			{
+				matrix res = *this;
+				int lead = 0;
+
+				for (int r = 0; r < Rows; ++r)
+				{
+					if (lead >= Cols)
+						return res;
+					int i = r;
+					while (res[i][lead] == 0)
+					{
+						i++;
+						if (i == Rows)
+						{
+							i = r;
+							lead++;
+							if (lead == Cols)
+								return res;
+						}
+					}
+					if (i != r)
+						for (int k = 0; k < Cols; ++k)
+							std::swap(res[i][k], res[r][k]);
+					T d = res[r][lead];
+					for (int j = 0; j < Cols; ++j)
+						res[r][j] /= d;
+					for (i = 0; i < Rows; ++i)
+					{
+						if (i != r)
+						{
+							T factor = res[i][lead];
+							for (int j = 0; j < Cols; ++j)
+								res[i][j] = std::fma(-factor, res[r][j], res[i][j]);
+						}
+					}
+					++lead;
+				}
+				return res;
+			}
+
+			int	rank(void) const
+			{
+				matrix	re = this->row_echelon();
+
+				int	res = 0;
+				for (int i = 0; i < Rows; ++i)
+				{
+					for (int j = 0; j < Cols; ++j)
+					{
+						if (re[j][i] >= 1e-6 || re[j][i] <= -1e-6)
+						{
+							res += 1;
+							break ;
+						}
+					}
+					
+				}
 				return res;
 			}
 	};
@@ -335,16 +400,27 @@ namespace	ft
 		{
 			out << "[";
 			for (int j = 0; j < m.get_rows(); ++j)
-				out << m.get_values()[i][j] << " ";
+				out << m[i][j] << " ";
 			out << "]" << std::endl; 
 		}
 		return out;
 	}
 
-	template<typename T, typename U>
-	T	lerp(const T &u, const T &v, U t)
+	template<typename T>
+	T	lerp(const T &u, const T &v, const T &t)
+	{
+		return std::fma(t, v - u, u);
+	}
+
+	template<int U, int V, int W, typename T>
+	matrix<T, U, W>	lerp(const matrix<T, U, V> &u, const matrix<T, V, W> &v, const double &t)
 	{
 		return (v - u) * t + u;
 	}
 
+	template<int U, int V, typename T>
+	matrix<T, U, V>	lerp(const matrix<T, U, V> &u, const matrix<T, U, V> &v, const T &t)
+	{
+		return (v - u) * t + u;
+	}
 };

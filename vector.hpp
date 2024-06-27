@@ -98,6 +98,16 @@ namespace	ft
 				for (int i = 0; i < Rows; ++i)
 					this->_m[0][i] /= this->norm();
 			}
+
+			template <int R = Rows, typename std::enable_if<R == 3, int>::type = 0>
+			vector	cross_product(const vector &b)
+			{
+				vector	v;
+				v[0] = std::fma(this->_m[0][1], b[2], -this->_m[0][2] * b[1]);
+				v[1] = std::fma(this->_m[0][2], b[0], -this->_m[0][0] * b[2]);
+				v[2] = std::fma(this->_m[0][0], b[1], -this->_m[0][1] * b[0]);
+				return (v);
+			}
 	};
 
 	template <typename T, int Rows>
