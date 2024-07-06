@@ -335,34 +335,45 @@ namespace	ft
 
 			matrix	row_echelon(void) const
 			{
-				matrix mat = *this;
-				for (int k = 0; k < Rows; ++k)
+				matrix res = *this;
+				int lead = 0;
+
+				for (int r = 0; r < Rows; ++r)
 				{
-					int i_max = k;
-					int v_max = mat[i_max][k];
-			
-					for (int i = k + 1; i < Rows; ++i)
+					if (lead >= Cols)
+						return res;
+					int i = r;
+					while (res[i][lead] == 0)
 					{
-						if (std::abs(mat[i][k]) > v_max)
+						if (++i == Rows)
 						{
-							v_max = mat[i][k];
-							i_max = i;
+							i = r;
+							if (++lead == Cols)
+								return res;
 						}
 					}
-					if (!mat[k][i_max])
-						return mat; // Matrix is singular
-					// if (i_max != k)
-					// 	for (int i = 0; i < Cols; ++i)
-					// 		std::swap(mat[k][i], mat[i_max][i]);
-					for (int i = k + 1; i < Rows; ++i)
+
+					if (i != r)
+						for (int k = 0; k < Cols; ++k)
+							std::swap(res[i][k], res[r][k]);
+
+					T d = res[r][lead];
+					if (d != 0)
+						for (int j = 0; j < Cols; ++j)
+							res[r][j] /= d;
+
+					for (int k = 0; k < Rows; ++k)
 					{
-						double f = mat[i][k] / mat[k][k];
-						for (int j = k + 1; j < Cols; ++j)
-							mat[i][j] -= mat[k][j] * f;
-						mat[i][k] = 0;
+						if (k != r)
+						{
+							T factor = res[k][lead];
+							for (int j = 0; j < Cols; ++j)
+								res[k][j] = std::fma(-factor, res[r][j], res[k][j]);
+						}
 					}
+					lead++;
 				}
-				return mat;
+				return res;
 			}
 
 			int	rank(void) const
