@@ -411,19 +411,19 @@ namespace	ft
 	}
 
 	template<typename T>
-	T	lerp(const T &u, const T &v, const T &t)
+	struct is_matrix : std::false_type {};
+
+	template<typename T, int Rows, int Cols>
+	struct is_matrix<matrix<T, Rows, Cols>> : std::true_type {};
+
+	template<typename T, typename = std::enable_if_t<!is_matrix<T>::value>>
+	T lerp(const T &u, const T &v, const T &t)
 	{
 		return std::fma(t, v - u, u);
 	}
 
-	template<int U, int V, int W, typename T>
-	matrix<T, U, W>	lerp(const matrix<T, U, V> &u, const matrix<T, V, W> &v, const double &t)
-	{
-		return (v - u) * t + u;
-	}
-
-	template<int U, int V, typename T>
-	matrix<T, U, V>	lerp(const matrix<T, U, V> &u, const matrix<T, U, V> &v, const T &t)
+	template<int Rows, int Cols, int R, int C, typename T, typename = std::enable_if_t<is_matrix<matrix<T, Rows, Cols>>::value>, typename = std::enable_if_t<is_matrix<matrix<T, R, C>>::value>>
+	matrix<T, Rows, C> lerp(const matrix<T, Rows, Cols> &u, const matrix<T, R, C> &v, const T &t)
 	{
 		return (v - u) * t + u;
 	}

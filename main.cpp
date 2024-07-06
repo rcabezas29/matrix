@@ -51,8 +51,8 @@ int	main(void)
 	//
 	std::cout << "- Linear Interpolation -" << std::endl;
 
-	ft::matrix<float, 1, 2>	v3 = {{2.}, {1.}};
-	ft::vector<float, 2>	u3 = {{4., 2.}};
+	ft::vector<float, 2>	v3 = {2., 1.};
+	ft::vector<float, 2>	u3 = {4., 2.};
 
 	ft::matrix<float, 2, 2> m3 = {
 		{2., 1.},
@@ -68,8 +68,8 @@ int	main(void)
 	std::cout << ft::lerp(0., 1., 1.) << std::endl;
 	std::cout << ft::lerp(0., 1., 0.5) << std::endl;
 	std::cout << ft::lerp(21., 42., 0.3) << std::endl;
-	// std::cout << ft::lerp(v3, u3, 0.3) << std::endl;
-	std::cout << ft::lerp(m3, n3, 0.5) << std::endl;
+	std::cout << ft::lerp(v3, u3, 0.3f) << std::endl;
+	std::cout << ft::lerp(m3, n3, 0.5f) << std::endl;
 	
 
 	std::cout << "---------------------------" << std::endl;
