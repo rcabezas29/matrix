@@ -1,8 +1,8 @@
 NAME = matrix
 
-CXX = clang++
+CXX = g++
 
-CXXFLAGS = -Wall -Werror -Wextra -Wpedantic -Wshadow
+CXXFLAGS = -Wall -Werror -Wextra -Wpedantic -Wshadow -g3 -fsanitize=address
 CXXFLAGS += $(INC)
 
 SRCS = main.cpp

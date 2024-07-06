@@ -8,15 +8,13 @@
 
 namespace	ft
 {
-	template <typename T, int Cols, int Rows>
+	template <typename T, int Rows, int Cols>
 	class matrix
 	{
 		protected:
-			T	_m[Cols][Rows];
-			int	_cols = Cols;
+			T	_m[Rows][Cols];
 			int	_rows = Rows;
-
-
+			int	_cols = Cols;
 
 			template <int N>
 			typename std::enable_if<N == 1, T>::type
@@ -56,19 +54,21 @@ namespace	ft
 			matrix(void)
 			{
 				for (int i = 0; i < this->_cols * this->_rows; ++i)
-					this->_m[i / this->_rows][i % this->_rows] = 0;
+					this->_m[i / this->_cols][i % this->_cols] = 0;
 			}
 
 			matrix(std::initializer_list<std::initializer_list<T>>	init)
 			{
-				const std::initializer_list<T>	*colIt = init.begin();
-
-				for (int i = 0; i < Cols; ++i, ++colIt)
+				int	i = 0;
+				for (const auto& sublist : init)
 				{
-					const T	*rowIt = colIt->begin();
-
-					for (int j = 0; j < Rows; ++j, ++rowIt)
-						this->_m[i][j] = *rowIt;
+					int	j = 0;
+					for (const auto& element : sublist)
+					{
+						this->_m[i][j] = element;
+						++j;
+					}
+					++i;
 				}
 			}
 
@@ -82,8 +82,8 @@ namespace	ft
 			{
 				this->_cols = copy.get_columns();
 				this->_rows = copy.get_rows();
-				for (int i = 0; i < this->_cols; ++i)
-					for (int j = 0; j < this->_rows; ++j)
+				for (int i = 0; i < this->_rows; ++i)
+					for (int j = 0; j < this->_cols; ++j)
 						this->_m[i][j] = copy[i][j];
 			}
 
@@ -91,19 +91,19 @@ namespace	ft
 			{
 				this->_cols = other.get_columns();
 				this->_rows = other.get_rows();
-				for (int i = 0; i < this->_cols; ++i)
-					for (int j = 0; j < this->_rows; ++j)
+				for (int i = 0; i < this->_rows; ++i)
+					for (int j = 0; j < this->_cols; ++j)
 						this->_m[i][j] = other[i][j];
 				return *this;
 			}
 
 			virtual ~matrix(void) {}
 
-			const T	(&get_values() const) [Cols][Rows] { return _m; }
+			const T	(&get_values() const) [Rows][Cols] { return _m; }
 			int	get_rows(void) const { return this->_rows; }
 			int	get_columns(void) const { return this->_cols; }
 
-			std::pair<int, int>	size(void) const { return std::make_pair(this->_cols, this->_rows); }
+			std::pair<int, int>	size(void) const { return std::make_pair(this->_rows, this->_cols); }
 
 			bool	is_square(void) const { return this->_cols == this->_rows; }
 
@@ -111,8 +111,8 @@ namespace	ft
 			{
 				matrix	ret = *this;
 
-				for (int i = 0; i < this->_cols; ++i)
-					for (int j = 0; j < this->_rows; ++j)
+				for (int i = 0; i < this->_rows; ++i)
+					for (int j = 0; j < this->_cols; ++j)
 						ret[i][j] += b;
 				return ret;
 			}
@@ -121,8 +121,8 @@ namespace	ft
 			{
 				matrix	ret = *this;
 
-				for (int i = 0; i < this->_cols; ++i)
-					for (int j = 0; j < this->_rows; ++j)
+				for (int i = 0; i < this->_rows; ++i)
+					for (int j = 0; j < this->_cols; ++j)
 						ret[i][j] -= b;
 				return ret;
 			}
@@ -131,9 +131,9 @@ namespace	ft
 			{
 				matrix	ret = *this;
 
-				for (int i = 0; i < this->_cols; ++i)
-					for (int j = 0; j < this->_rows; ++j)
-						ret[i][j] = std::fma(ret[i][j], b, ret[i][j]);
+				for (int i = 0; i < this->_rows; ++i)
+					for (int j = 0; j < this->_cols; ++j)
+						ret[i][j] = std::fma(ret[i][j], b, 0);
 				return ret;
 			}
 
@@ -141,40 +141,40 @@ namespace	ft
 			{
 				matrix	ret = *this;
 
-				for (int i = 0; i < this->_cols; ++i)
-					for (int j = 0; j < this->_rows; ++j)
+				for (int i = 0; i < this->_rows; ++i)
+					for (int j = 0; j < this->_cols; ++j)
 						ret[i][j] /= b;
 				return ret;
 			}
 
 			matrix	operator+=(const T &b)
 			{
-				for (int i = 0; i < this->_cols; ++i)
-					for (int j = 0; j < this->_rows; ++j)
+				for (int i = 0; i < this->_rows; ++i)
+					for (int j = 0; j < this->_cols; ++j)
 						this->_m[i][j] += b;
 				return *this;
 			}
 
 			matrix	operator-=(const T &b)
 			{
-				for (int i = 0; i < this->_cols; ++i)
-					for (int j = 0; j < this->_rows; ++j)
+				for (int i = 0; i < this->_rows; ++i)
+					for (int j = 0; j < this->_cols; ++j)
 						this->_m[i][j] -= b;
 				return *this;
 			}
 
 			matrix	operator*=(const T &b)
 			{
-				for (int i = 0; i < this->_cols; ++i)
-					for (int j = 0; j < this->_rows; ++j)
-						this->_m[i][j] = std::fma(this->_m[i][j], b, this->_m[i][j]);
+				for (int i = 0; i < this->_rows; ++i)
+					for (int j = 0; j < this->_cols; ++j)
+						this->_m[i][j] = std::fma(this->_m[i][j], b, 0);
 				return *this;
 			}
 
 			matrix	operator/=(const T &b)
 			{
-				for (int i = 0; i < this->_cols; ++i)
-					for (int j = 0; j < this->_rows; ++j)
+				for (int i = 0; i < this->_rows; ++i)
+					for (int j = 0; j < this->_cols; ++j)
 						this->_m[i][j] /= b;
 				return *this;
 			}
@@ -184,8 +184,8 @@ namespace	ft
 
 			bool	operator==(matrix const &second) const
 			{
-				for (int i = 0; i < this->_cols; ++i)
-					for (int j = 0; j < this->_rows; ++j)
+				for (int i = 0; i < this->_rows; ++i)
+					for (int j = 0; j < this->_cols; ++j)
 						if (this->_m[i][j] != second[i][j])
 							return false;
 				return true;
@@ -193,23 +193,24 @@ namespace	ft
 
 			bool	operator!=(matrix const &second) const
 			{
-				for (int i = 0; i < this->_cols; ++i)
-					for (int j = 0; j < this->_rows; ++j)
+				for (int i = 0; i < this->_rows; ++i)
+					for (int j = 0; j < this->_cols; ++j)
 						if (this->_m[i][j] == second[i][j])
 							return false;
 				return true;
 			}
 
 			template <int C, int R>
-			matrix<T, Cols, R>	operator*(const matrix<T, C, R> &other) const
+			matrix<T, Rows, C> operator*(const matrix<T, R, C> &other) const
 			{
-				static_assert(Rows == C, "Unable to multiply this matrices");
-				matrix<T, Cols, R> result;
+				static_assert(Cols == R, "Unable to multiply these matrices");
+				matrix<T, Rows, C>	result;
 
-				for (int i = 0; i < Cols; ++i)
-					for (int j = 0; j < R; ++j)
-						for (int k = 0; k < C; ++k)
+				for (int i = 0; i < Rows; ++i)
+					for (int j = 0; j < C; ++j)
+						for (int k = 0; k < R; ++k)
 							result[i][j] = std::fma(this->_m[i][k], other[k][j], result[i][j]);
+
 				return result;
 			}
 
@@ -217,9 +218,10 @@ namespace	ft
 			{
 				matrix	result;
 
-				for (int i = 0; i < this->_cols; ++i)
-					for (int j = 0; j < this->_rows; ++j)
+				for (int i = 0; i < this->_rows; ++i)
+					for (int j = 0; j < this->_cols; ++j)
 						result[i][j] = this->_m[i][j] + other[i][j];
+
 				return result;
 			}
 		
@@ -227,34 +229,34 @@ namespace	ft
 			{
 				matrix	result;
 
-				for (int i = 0; i < this->_cols; ++i)
-					for (int j = 0; j < this->_rows; ++j)
+				for (int i = 0; i < this->_rows; ++i)
+					for (int j = 0; j < this->_cols; ++j)
 						result[i][j] = this->_m[i][j] - other[i][j];
 				return result;
 			}
 
 			matrix	operator+=(const matrix &other) const
 			{
-				for (int i = 0; i < this->_cols; ++i)
-					for (int j = 0; j < this->_rows; ++j)
+				for (int i = 0; i < this->_rows; ++i)
+					for (int j = 0; j < this->_cols; ++j)
 						this->_m[i][j] += other[i][j];
 				return *this;
 			}
 		
 			matrix	operator-=(const matrix &other) const
 			{
-				for (int i = 0; i < this->_cols; ++i)
-					for (int j = 0; j < this->_rows; ++j)
+				for (int i = 0; i < this->_rows; ++i)
+					for (int j = 0; j < this->_cols; ++j)
 						this->_m[i][j] -= other[i][j];
 				return *this;
 			}
 
-			matrix<T, Rows, Cols>	transpose(void) const
+			matrix<T, Cols, Rows>	transpose(void) const
 			{
-				matrix<T, Rows, Cols>	tr;
+				matrix<T, Cols, Rows>	tr;
 
-				for (int i = 0; i < Cols; ++i)
-					for (int j = 0; j < Rows; ++j)
+				for (int i = 0; i < Rows; ++i)
+					for (int j = 0; j < Cols; ++j)
 						tr[j][i] = this->_m[i][j];
 				return tr;
 			}
@@ -271,19 +273,19 @@ namespace	ft
 				matrix aux = *this;
 				matrix inv;
 
-				for (int i = 0; i < Cols; ++i)
-					for (int j = 0; j < Rows; ++j)
+				for (int i = 0; i < Rows; ++i)
+					for (int j = 0; j < Cols; ++j)
 						inv[i][j] = (i == j) ? T(1) : T(0);
 
-				for (int i = 0; i < this->_rows; i++)
+				for (int i = 0; i < this->_cols; i++)
 				{
 					int pivot = i;
-					for (int j = i + 1; j < this->_rows; j++)
+					for (int j = i + 1; j < this->_cols; j++)
 						if (std::abs(aux._m[j][i]) > std::abs(aux._m[pivot][i]))
 							pivot = j;
 					if (pivot != i)
 					{
-						for (int k = 0; k < this->_cols; k++)
+						for (int k = 0; k < this->_rows; k++)
 						{
 							std::swap(aux[pivot][k], aux[i][k]);
 							std::swap(inv[pivot][k], inv[i][k]);
@@ -294,17 +296,17 @@ namespace	ft
 						throw std::runtime_error("Matrix is singular and cannot be inverted");
 
 					T pivotValue = aux[i][i];
-					for (int k = 0; k < this->_cols; k++)
+					for (int k = 0; k < this->_rows; k++)
 					{
 						aux[i][k] /= pivotValue;
 						inv[i][k] /= pivotValue;
 					}
-					for (int j = 0; j < this->_rows; j++)
+					for (int j = 0; j < this->_cols; j++)
 					{
 						if (j != i)
 						{
 							T factor = aux[j][i];
-							for (int k = 0; k < this->_cols; k++)
+							for (int k = 0; k < this->_rows; k++)
 							{
 								aux[j][k] = std::fma(-factor, aux[i][k], aux[j][k]);
 								inv[j][k] = std::fma(-factor, inv[i][k], inv[j][k]);
@@ -333,43 +335,34 @@ namespace	ft
 
 			matrix	row_echelon(void) const
 			{
-				matrix res = *this;
-				int lead = 0;
-
-				for (int r = 0; r < Rows; ++r)
+				matrix mat = *this;
+				for (int k = 0; k < Rows; ++k)
 				{
-					if (lead >= Cols)
-						return res;
-					int i = r;
-					while (res[i][lead] == 0)
+					int i_max = k;
+					int v_max = mat[i_max][k];
+			
+					for (int i = k + 1; i < Rows; ++i)
 					{
-						i++;
-						if (i == Rows)
+						if (std::abs(mat[i][k]) > v_max)
 						{
-							i = r;
-							lead++;
-							if (lead == Cols)
-								return res;
+							v_max = mat[i][k];
+							i_max = i;
 						}
 					}
-					if (i != r)
-						for (int k = 0; k < Cols; ++k)
-							std::swap(res[i][k], res[r][k]);
-					T d = res[r][lead];
-					for (int j = 0; j < Cols; ++j)
-						res[r][j] /= d;
-					for (i = 0; i < Rows; ++i)
+					if (!mat[k][i_max])
+						return mat; // Matrix is singular
+					// if (i_max != k)
+					// 	for (int i = 0; i < Cols; ++i)
+					// 		std::swap(mat[k][i], mat[i_max][i]);
+					for (int i = k + 1; i < Rows; ++i)
 					{
-						if (i != r)
-						{
-							T factor = res[i][lead];
-							for (int j = 0; j < Cols; ++j)
-								res[i][j] = std::fma(-factor, res[r][j], res[i][j]);
-						}
+						double f = mat[i][k] / mat[k][k];
+						for (int j = k + 1; j < Cols; ++j)
+							mat[i][j] -= mat[k][j] * f;
+						mat[i][k] = 0;
 					}
-					++lead;
 				}
-				return res;
+				return mat;
 			}
 
 			int	rank(void) const
@@ -381,7 +374,7 @@ namespace	ft
 				{
 					for (int j = 0; j < Cols; ++j)
 					{
-						if (re[j][i] >= 1e-6 || re[j][i] <= -1e-6)
+						if (re[i][j] >= 1e-6 || re[i][j] <= -1e-6)
 						{
 							res += 1;
 							break ;
@@ -393,15 +386,15 @@ namespace	ft
 			}
 	};
 
-	template <typename T, int Cols, int Rows>
-	std::ostream &operator<<(std::ostream &out, const matrix<T, Cols, Rows> &m)
+	template <typename T, int Rows, int Cols>
+	std::ostream &operator<<(std::ostream &out, const matrix<T, Rows, Cols> &m)
 	{
-		for (int i = 0; i < m.get_columns(); ++i)
+		for (int i = 0; i < m.get_rows(); ++i)
 		{
 			out << "[";
-			for (int j = 0; j < m.get_rows(); ++j)
+			for (int j = 0; j < m.get_columns(); ++j)
 				out << m[i][j] << " ";
-			out << "]" << std::endl; 
+			out << "]" << std::endl;
 		}
 		return out;
 	}

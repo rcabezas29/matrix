@@ -374,10 +374,8 @@ int	main(void)
 	};
 ;
 	std::cout << m14.rank() << std::endl;
-	std::cout << n14.row_echelon() << std::endl;
 	std::cout << n14.rank() << std::endl;
 	std::cout << o14.rank() << std::endl;
-
 
 	std::cout << "---------------------------" << std::endl;
 }

@@ -7,13 +7,15 @@
 
 namespace	ft
 {
-	template <typename T, int Rows>
-	class vector : public matrix<T, 1, Rows>
+	template <typename T, int Cols>
+	class vector : public matrix<T, 1, Cols>
 	{
 		public:
-			vector(void)
+			vector(void) : matrix<T, 1, Cols>()
 			{
-				for (int i = 0; i < Rows; ++i)
+				this->_rows = 1;
+				this->_cols = Cols;
+				for (int i = 0; i < Cols; ++i)
 					this->_m[0][i] = 0;
 			}
 
@@ -22,30 +24,36 @@ namespace	ft
 				int i = 0;
 				for (T value : init)
 					this->_m[0][i++] = value;
+				this->_rows = 1;
 			}
 
 			vector(int *m) 
 			{
-				for (int i = 0; i < Rows; ++i)
+				for (int i = 0; i < Cols; ++i)
 					this->_m[0][i] = m[i];
+				this->_rows = 1;
 			}
 
-			vector(const vector &copy)
+			vector(const vector &copy) : matrix<T, 1, Cols>(copy)
 			{
-				for (int i = 0; i < Rows; ++i)
+				this->_rows = 1;
+				for (int i = 0; i < Cols; ++i)
 					this->_m[0][i] = copy[i];
 			}
 
-			vector(const matrix<T, 1, Rows> &m)
+			vector(const matrix<T, 1, Cols> &m)
 			{
-				for (int i = 0; i < Rows; ++i)
+				for (int i = 0; i < Cols; ++i)
 					this->_m[0][i] = m[0][i];
+				this->_rows = 1;
 			}
 
 			vector	&operator=(const vector &other)
 			{
-				for (int i = 0; i < Rows; ++i)
+				for (int i = 0; i < Cols; ++i)
 					this->_m[0][i] = other[i];
+				this->_rows = 1;
+				this->_cols = Cols;
 				return *this;
 			}
 
@@ -56,10 +64,9 @@ namespace	ft
 
 			T	dot_product(const vector &b) const
 			{
-				assert(this->size() == b.size() && "Vectors must be of the same size for dot product");
 				T	result = T{};
 
-				for (int i = 0; i < Rows; ++i)
+				for (int i = 0; i < Cols; ++i)
 					result = std::fma(this->_m[0][i], b[i], result);
         		return result;
 			}
@@ -68,7 +75,7 @@ namespace	ft
 			{
 				T sum_of_squares = T{};
 
-				for (size_t i = 0; i < Rows; ++i)
+				for (size_t i = 0; i < Cols; ++i)
 					sum_of_squares = std::fma(this->_m[0][i], this->_m[0][i], sum_of_squares);
 				return std::sqrt(sum_of_squares);
 			}
@@ -77,7 +84,7 @@ namespace	ft
 			{
 				T	sum{};
 
-				for (size_t i = 0; i < Rows; ++i)
+				for (size_t i = 0; i < Cols; ++i)
 					sum += this->_m[0][i];
 				return std::abs(sum);
 			}
@@ -87,7 +94,7 @@ namespace	ft
 				return std::abs(
 					*std::max_element(
 						this->_m[0],
-						this->_m[0] + Rows,
+						this->_m[0] + Cols,
 						[](const int& a, const int& b) { return abs(a) < abs(b); }
 					)
 				);
@@ -95,11 +102,11 @@ namespace	ft
 
 			void	normalize(void)
 			{
-				for (int i = 0; i < Rows; ++i)
+				for (int i = 0; i < Cols; ++i)
 					this->_m[0][i] /= this->norm();
 			}
 
-			template <int R = Rows, typename std::enable_if<R == 3, int>::type = 0>
+			template <int R = Cols, typename std::enable_if<R == 3, int>::type = 0>
 			vector	cross_product(const vector &b)
 			{
 				vector	v;
@@ -110,16 +117,17 @@ namespace	ft
 			}
 	};
 
-	template <typename T, int Rows>
-	vector<T, Rows> linear_combination(const std::initializer_list<vector<T, Rows>> &u, std::initializer_list<T> coefs) {
+	template <typename T, int Cols>
+	vector<T, Cols> linear_combination(const std::initializer_list<vector<T, Cols>> &u, std::initializer_list<T> coefs)
+	{
 		assert(u.size() == coefs.size() && "Not the same size for vectors and coefs in linear combination");
-		vector<T, Rows>	res;
+		vector<T, Cols>	res;
 
-		const vector<T, Rows>	*vecIt = u.begin();
+		const vector<T, Cols>	*vecIt = u.begin();
 		const T					*coefIt = coefs.begin();
 		while (vecIt != u.end() && coefIt != coefs.end())
 		{
-			for (size_t i = 0; i < Rows; ++i)
+			for (size_t i = 0; i < Cols; ++i)
 				res[i] = std::fma(*coefIt, (*vecIt)[i], res[i]);
 			++vecIt;
 			++coefIt;
@@ -127,7 +135,7 @@ namespace	ft
 		return res;
 	}
 
-	template <typename T, int Rows>
-	float	angle_cos(const vector<T, Rows> &a, const vector<T, Rows> &b) { return a.dot_product(b) / (b.norm() * a.norm()); }
+	template <typename T, int Cols>
+	float	angle_cos(const vector<T, Cols> &a, const vector<T, Cols> &b) { return a.dot_product(b) / (b.norm() * a.norm()); }
 };
 
