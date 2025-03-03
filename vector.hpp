@@ -115,6 +115,15 @@ namespace	ft
 				v[2] = std::fma(this->_m[0][0], b[1], -this->_m[0][1] * b[0]);
 				return (v);
 			}
+
+			T	mean(void) const
+			{
+				T	sum{};
+
+				for (size_t i = 0; i < Cols; ++i)
+					sum += this->_m[0][i];
+				return sum / Cols;
+			}
 	};
 
 	template <typename T, int Cols>
