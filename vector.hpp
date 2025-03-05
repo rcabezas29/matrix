@@ -124,6 +124,16 @@ namespace	ft
 					sum += this->_m[0][i];
 				return sum / Cols;
 			}
+
+			T	std_dev(void) const
+			{
+				T	m = this->mean();
+				T	sum{};
+
+				for (size_t i = 0; i < Cols; ++i)
+					sum = std::fma(this->_m[0][i] - m, this->_m[0][i] - m, sum);
+				return std::sqrt(sum / Cols);
+			}
 	};
 
 	template <typename T, int Cols>

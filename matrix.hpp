@@ -395,6 +395,35 @@ namespace	ft
 				}
 				return res;
 			}
+
+			matrix<T, Rows, 1>	mean() const
+			{
+				matrix<T, Rows, 1>	res;
+
+				for (int i = 0; i < Rows; ++i)
+				{
+					T	sum = T{};
+					for (int j = 0; j < Cols; ++j)
+						sum = std::fma(this->_m[i][j], 1, sum);
+					res[i][0] = sum / Cols;
+				}
+				return res;
+			}
+
+			matrix<T, Rows, 1>	std_dev() const
+			{
+				matrix<T, Rows, 1>	res;
+
+				for (int i = 0; i < Rows; ++i)
+				{
+					T	m = this->mean()[i][0];
+					T	sum = T{};
+					for (int j = 0; j < Cols; ++j)
+						sum = std::fma(this->_m[i][j] - m, this->_m[i][j] - m, sum);
+					res[i][0] = std::sqrt(sum / Cols);
+				}
+				return res;
+			}
 	};
 
 	template <typename T, int Rows, int Cols>
