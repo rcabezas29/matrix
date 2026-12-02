@@ -75,7 +75,7 @@ namespace	ft
 			matrix(int *m)
 			{
 				for (int i = 0; i < this->_cols * this->_rows; ++i)
-					this->_m[i / this->_rows][i % this->_rows] = m[i];
+					this->_m[i / this->_cols][i % this->_cols] = m[i];
 			}
 
 			matrix(const matrix &copy)
