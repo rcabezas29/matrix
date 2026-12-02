@@ -147,7 +147,7 @@ namespace	ft
 				return ret;
 			}
 
-			matrix	operator+=(const T &b)
+			matrix	&operator+=(const T &b)
 			{
 				for (int i = 0; i < this->_rows; ++i)
 					for (int j = 0; j < this->_cols; ++j)
@@ -155,7 +155,7 @@ namespace	ft
 				return *this;
 			}
 
-			matrix	operator-=(const T &b)
+			matrix	&operator-=(const T &b)
 			{
 				for (int i = 0; i < this->_rows; ++i)
 					for (int j = 0; j < this->_cols; ++j)
@@ -163,7 +163,7 @@ namespace	ft
 				return *this;
 			}
 
-			matrix	operator*=(const T &b)
+			matrix	&operator*=(const T &b)
 			{
 				for (int i = 0; i < this->_rows; ++i)
 					for (int j = 0; j < this->_cols; ++j)
@@ -171,7 +171,7 @@ namespace	ft
 				return *this;
 			}
 
-			matrix	operator/=(const T &b)
+			matrix	&operator/=(const T &b)
 			{
 				for (int i = 0; i < this->_rows; ++i)
 					for (int j = 0; j < this->_cols; ++j)
@@ -228,7 +228,7 @@ namespace	ft
 				return result;
 			}
 
-			matrix	operator+=(const matrix &other) const
+			matrix	&operator+=(const matrix &other)
 			{
 				for (int i = 0; i < this->_rows; ++i)
 					for (int j = 0; j < this->_cols; ++j)
@@ -236,7 +236,7 @@ namespace	ft
 				return *this;
 			}
 		
-			matrix	operator-=(const matrix &other) const
+			matrix	&operator-=(const matrix &other)
 			{
 				for (int i = 0; i < this->_rows; ++i)
 					for (int j = 0; j < this->_cols; ++j)
@@ -312,8 +312,7 @@ namespace	ft
 
 			matrix	lerp(const matrix &v, T t) const
 			{
-				return *this + t * (v - *this);
-				// return std::fma(t, v - *this, *this);
+				return (v - *this) * t + *this;
 			}
 
 			template <int R = Rows, int C = Cols, typename std::enable_if<R == C, int>::type = 0>
