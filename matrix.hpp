@@ -16,6 +16,13 @@ namespace	ft
 			int	_rows = Rows;
 			int	_cols = Cols;
 
+			static bool	is_zero(const T &x)
+			{
+				const T	epsilon = T(1e-6);
+
+				return x < epsilon && x > -epsilon;
+			}
+
 			template <int N>
 			typename std::enable_if<N == 1, T>::type
 			determinant_helper(const matrix<T, N, N>& mat) const
@@ -75,7 +82,7 @@ namespace	ft
 			matrix(int *m)
 			{
 				for (int i = 0; i < this->_cols * this->_rows; ++i)
-					this->_m[i / this->_rows][i % this->_rows] = m[i];
+					this->_m[i / this->_cols][i % this->_cols] = m[i];
 			}
 
 			matrix(const matrix &copy)
@@ -147,7 +154,7 @@ namespace	ft
 				return ret;
 			}
 
-			matrix	operator+=(const T &b)
+			matrix	&operator+=(const T &b)
 			{
 				for (int i = 0; i < this->_rows; ++i)
 					for (int j = 0; j < this->_cols; ++j)
@@ -155,7 +162,7 @@ namespace	ft
 				return *this;
 			}
 
-			matrix	operator-=(const T &b)
+			matrix	&operator-=(const T &b)
 			{
 				for (int i = 0; i < this->_rows; ++i)
 					for (int j = 0; j < this->_cols; ++j)
@@ -163,7 +170,7 @@ namespace	ft
 				return *this;
 			}
 
-			matrix	operator*=(const T &b)
+			matrix	&operator*=(const T &b)
 			{
 				for (int i = 0; i < this->_rows; ++i)
 					for (int j = 0; j < this->_cols; ++j)
@@ -171,7 +178,7 @@ namespace	ft
 				return *this;
 			}
 
-			matrix	operator/=(const T &b)
+			matrix	&operator/=(const T &b)
 			{
 				for (int i = 0; i < this->_rows; ++i)
 					for (int j = 0; j < this->_cols; ++j)
@@ -191,14 +198,7 @@ namespace	ft
 				return true;
 			}
 
-			bool	operator!=(matrix const &second) const
-			{
-				for (int i = 0; i < this->_rows; ++i)
-					for (int j = 0; j < this->_cols; ++j)
-						if (this->_m[i][j] == second[i][j])
-							return false;
-				return true;
-			}
+			bool	operator!=(matrix const &second) const { return !(*this == second); }
 
 			template <int C, int R>
 			matrix<T, Rows, C> operator*(const matrix<T, R, C> &other) const
@@ -235,7 +235,7 @@ namespace	ft
 				return result;
 			}
 
-			matrix	operator+=(const matrix &other) const
+			matrix	&operator+=(const matrix &other)
 			{
 				for (int i = 0; i < this->_rows; ++i)
 					for (int j = 0; j < this->_cols; ++j)
@@ -243,7 +243,7 @@ namespace	ft
 				return *this;
 			}
 		
-			matrix	operator-=(const matrix &other) const
+			matrix	&operator-=(const matrix &other)
 			{
 				for (int i = 0; i < this->_rows; ++i)
 					for (int j = 0; j < this->_cols; ++j)
@@ -292,7 +292,7 @@ namespace	ft
 						}
 					}
 
-					if (aux[i][i] == 0)
+					if (is_zero(aux[i][i]))
 						throw std::runtime_error("Matrix is singular and cannot be inverted");
 
 					T pivotValue = aux[i][i];
@@ -319,8 +319,7 @@ namespace	ft
 
 			matrix	lerp(const matrix &v, T t) const
 			{
-				return *this + t * (v - *this);
-				// return std::fma(t, v - *this, *this);
+				return (v - *this) * t + *this;
 			}
 
 			template <int R = Rows, int C = Cols, typename std::enable_if<R == C, int>::type = 0>
@@ -335,43 +334,46 @@ namespace	ft
 
 			matrix	row_echelon(void) const
 			{
-				matrix res = *this;
-				int lead = 0;
+				matrix	res = *this;
+				int		r = 0;
 
-				for (int r = 0; r < Rows; ++r)
+				for (int lead = 0; lead < Cols && r < Rows; ++lead)
 				{
-					if (lead >= Cols)
-						return res;
-					int i = r;
-					while (res[i][lead] == 0)
+					int	pivot = r;
+					for (int i = r + 1; i < Rows; ++i)
 					{
-						if (++i == Rows)
-						{
-							i = r;
-							if (++lead == Cols)
-								return res;
-						}
+						T	cand = res[i][lead] < 0 ? -res[i][lead] : res[i][lead];
+						T	best = res[pivot][lead] < 0 ? -res[pivot][lead] : res[pivot][lead];
+						if (cand > best)
+							pivot = i;
 					}
 
-					if (i != r)
-						for (int k = 0; k < Cols; ++k)
-							std::swap(res[i][k], res[r][k]);
+					if (is_zero(res[pivot][lead]))
+					{
+						for (int i = r; i < Rows; ++i)
+							res[i][lead] = T{};
+						continue ;
+					}
 
-					T d = res[r][lead];
-					if (d != 0)
-						for (int j = 0; j < Cols; ++j)
-							res[r][j] /= d;
+					if (pivot != r)
+						for (int k = 0; k < Cols; ++k)
+							std::swap(res[pivot][k], res[r][k]);
+
+					T	d = res[r][lead];
+					for (int j = 0; j < Cols; ++j)
+						res[r][j] /= d;
 
 					for (int k = 0; k < Rows; ++k)
 					{
 						if (k != r)
 						{
-							T factor = res[k][lead];
+							T	factor = res[k][lead];
 							for (int j = 0; j < Cols; ++j)
 								res[k][j] = std::fma(-factor, res[r][j], res[k][j]);
+							res[k][lead] = T{};
 						}
 					}
-					lead++;
+					++r;
 				}
 				return res;
 			}
@@ -385,7 +387,7 @@ namespace	ft
 				{
 					for (int j = 0; j < Cols; ++j)
 					{
-						if (re[i][j] >= 1e-6 || re[i][j] <= -1e-6)
+						if (!is_zero(re[i][j]))
 						{
 							res += 1;
 							break ;
