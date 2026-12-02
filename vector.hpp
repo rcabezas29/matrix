@@ -85,8 +85,8 @@ namespace	ft
 				T	sum{};
 
 				for (size_t i = 0; i < Rows; ++i)
-					sum += this->_m[i][0];
-				return std::abs(sum);
+					sum += std::abs(this->_m[i][0]);
+				return sum;
 			}
 
 			T	norm_inf(void) const
