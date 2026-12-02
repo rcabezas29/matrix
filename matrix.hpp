@@ -16,6 +16,8 @@ namespace	ft
 			int	_rows = Rows;
 			int	_cols = Cols;
 
+			static T	abs_val(const T &x) { return x < T{} ? -x : x; }
+
 			static bool	is_zero(const T &x)
 			{
 				const T	epsilon = T(1e-6);
@@ -140,7 +142,7 @@ namespace	ft
 
 				for (int i = 0; i < this->_rows; ++i)
 					for (int j = 0; j < this->_cols; ++j)
-						ret[i][j] = std::fma(ret[i][j], b, 0);
+						ret[i][j] *= b;
 				return ret;
 			}
 
@@ -174,7 +176,7 @@ namespace	ft
 			{
 				for (int i = 0; i < this->_rows; ++i)
 					for (int j = 0; j < this->_cols; ++j)
-						this->_m[i][j] = std::fma(this->_m[i][j], b, 0);
+						this->_m[i][j] *= b;
 				return *this;
 			}
 
@@ -281,7 +283,7 @@ namespace	ft
 				{
 					int pivot = i;
 					for (int j = i + 1; j < this->_cols; j++)
-						if (std::abs(aux._m[j][i]) > std::abs(aux._m[pivot][i]))
+						if (abs_val(aux._m[j][i]) > abs_val(aux._m[pivot][i]))
 							pivot = j;
 					if (pivot != i)
 					{
@@ -341,12 +343,8 @@ namespace	ft
 				{
 					int	pivot = r;
 					for (int i = r + 1; i < Rows; ++i)
-					{
-						T	cand = res[i][lead] < 0 ? -res[i][lead] : res[i][lead];
-						T	best = res[pivot][lead] < 0 ? -res[pivot][lead] : res[pivot][lead];
-						if (cand > best)
+						if (abs_val(res[i][lead]) > abs_val(res[pivot][lead]))
 							pivot = i;
-					}
 
 					if (is_zero(res[pivot][lead]))
 					{
@@ -369,7 +367,7 @@ namespace	ft
 						{
 							T	factor = res[k][lead];
 							for (int j = 0; j < Cols; ++j)
-								res[k][j] = std::fma(-factor, res[r][j], res[k][j]);
+								res[k][j] -= factor * res[r][j];
 							res[k][lead] = T{};
 						}
 					}

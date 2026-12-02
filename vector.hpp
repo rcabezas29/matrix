@@ -77,7 +77,7 @@ namespace	ft
 
 				for (size_t i = 0; i < Rows; ++i)
 					sum_of_squares = std::fma(this->_m[i][0], this->_m[i][0], sum_of_squares);
-				return std::sqrt(sum_of_squares);
+				return std::pow(sum_of_squares, T(0.5));
 			}
 
 			T	norm_1(void) const
@@ -85,19 +85,16 @@ namespace	ft
 				T	sum{};
 
 				for (size_t i = 0; i < Rows; ++i)
-					sum += std::abs(this->_m[i][0]);
+					sum += this->abs_val(this->_m[i][0]);
 				return sum;
 			}
 
 			T	norm_inf(void) const
 			{
-				T	max_val = std::abs(this->_m[0][0]);
+				T	max_val = this->abs_val(this->_m[0][0]);
+
 				for (size_t i = 1; i < Rows; ++i)
-				{
-					T val = std::abs(this->_m[i][0]);
-					if (val > max_val)
-						max_val = val;
-				}
+					max_val = std::max(max_val, this->abs_val(this->_m[i][0]));
 				return max_val;
 			}
 

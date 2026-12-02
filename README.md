@@ -99,9 +99,13 @@ subject asks, it is also the starting point for the complex-number bonus
 The subject restricts which `<cmath>` functions each exercise may use. The
 library uses only:
 
-- `std::fma` (fused multiply-add), wherever the subject allows it;
-- `std::sqrt` for the Euclidean norm (the subject allows `pow`, and `sqrt(x)` is `pow(x, 0.5)`);
-- `std::abs` for the 1-norm, infinity norm and pivot selection (`max` is allowed in ex04).
+- `std::fma` (fused multiply-add), only in the exercises that allow it;
+- `std::pow(x, 0.5)` for the square root in the Euclidean norm (ex04 allows `pow`);
+- `std::max` for the infinity norm (ex04 allows `max`).
+
+Absolute values come from a hand-written `abs_val` helper (`x < 0 ? -x : x`),
+and the exercises that allow no functions (ex00 scaling, ex08, ex09, ex10, ex13)
+use plain arithmetic only.
 
 ---
 
@@ -418,7 +422,8 @@ std::cout << a.dot_product(a);   // 2
 
 The 1-norm takes the absolute value of **each** coordinate before summing, so
 `‖(−1, −2)‖₁ = 3`. The Euclidean norm accumulates the squares with `std::fma`
-then takes the square root.
+then takes the square root as `std::pow(sum, 0.5)`. The infinity norm uses
+`std::max`.
 
 **Signatures.**
 
@@ -676,10 +681,6 @@ Works on any `m × n` matrix and returns a new matrix of the same shape.
 across every column: time O(m · n · min(m, n)), i.e. O(n³) for a square matrix.
 Space O(n²) for the copy. Subject limit: O(n³) / O(n²).
 
-> The subject allows **no** mathematical functions in ex10. The current
-> elimination step still calls `std::fma`; replacing it with a plain
-> multiply-subtract is tracked in issue #7.
-
 **Example.**
 
 ```cpp
@@ -833,9 +834,6 @@ int matrix::rank() const;
 **Complexity.** Dominated by `row_echelon()`: time O(n³), plus an O(nm) scan.
 Subject limit: O(n³).
 
-> Like ex10, ex13 allows no mathematical functions, so it inherits the
-> `std::fma` call from `row_echelon()` (issue #7).
-
 **Example.**
 
 ```cpp
@@ -893,7 +891,7 @@ Allowed functions: `tan` and `fma`. No complexity limit.
 operations compile with `std::complex<float>` once the code avoids
 real-only functions:
 
-- `std::fma` and `std::abs`-based comparisons are not defined for complex
+- `std::fma` and the `<` comparisons in `abs_val` and pivot selection are not defined for complex
   numbers in the same way; they need complex-aware replacements;
 - the dot product becomes the Hermitian inner product `⟨u, v⟩ = Σ uᵢ · conj(vᵢ)`;
 - norms return a real number (`|z| = √(z · conj(z))`);
@@ -936,9 +934,9 @@ No complexity limit.
 | 07 | Matrix × vector / matrix | `matrix::operator*`                 | O(nm) / O(nmp)   | O(nm) / O(nmp)               | Done |
 | 08 | Trace                  | `matrix::trace`                       | O(n)             | O(n) / N/A                   | Done |
 | 09 | Transpose              | `matrix::transpose`                   | O(nm)            | O(nm) / O(nm)                | Done |
-| 10 | Row-echelon form       | `matrix::row_echelon`                 | O(n³)            | O(n³) / O(n²)                | Done (uses `fma`, issue #7) |
+| 10 | Row-echelon form       | `matrix::row_echelon`                 | O(n³)            | O(n³) / O(n²)                | Done |
 | 11 | Determinant            | `matrix::determinant`                 | O(n!)            | O(n³) / O(n²)                | Done (complexity, issue #8) |
 | 12 | Inverse                | `matrix::inverse`                     | O(n³)            | O(n³) / O(n²)                | Done |
-| 13 | Rank                   | `matrix::rank`                        | O(n³)            | O(n³) / N/A                  | Done (uses `fma`, issue #7) |
+| 13 | Rank                   | `matrix::rank`                        | O(n³)            | O(n³) / N/A                  | Done |
 | 14 | Projection (bonus)     | `ft::projection`                      | O(1)             | N/A                          | Not implemented |
 | 15 | Complex numbers (bonus)| `T = std::complex<float>`             | —                | N/A                          | Not implemented |
