@@ -191,14 +191,7 @@ namespace	ft
 				return true;
 			}
 
-			bool	operator!=(matrix const &second) const
-			{
-				for (int i = 0; i < this->_rows; ++i)
-					for (int j = 0; j < this->_cols; ++j)
-						if (this->_m[i][j] == second[i][j])
-							return false;
-				return true;
-			}
+			bool	operator!=(matrix const &second) const { return !(*this == second); }
 
 			template <int C, int R>
 			matrix<T, Rows, C> operator*(const matrix<T, R, C> &other) const
