@@ -16,6 +16,13 @@ namespace	ft
 			int	_rows = Rows;
 			int	_cols = Cols;
 
+			static bool	is_zero(const T &x)
+			{
+				const T	epsilon = T(1e-6);
+
+				return x < epsilon && x > -epsilon;
+			}
+
 			template <int N>
 			typename std::enable_if<N == 1, T>::type
 			determinant_helper(const matrix<T, N, N>& mat) const
@@ -285,7 +292,7 @@ namespace	ft
 						}
 					}
 
-					if (aux[i][i] == 0)
+					if (is_zero(aux[i][i]))
 						throw std::runtime_error("Matrix is singular and cannot be inverted");
 
 					T pivotValue = aux[i][i];
@@ -327,43 +334,46 @@ namespace	ft
 
 			matrix	row_echelon(void) const
 			{
-				matrix res = *this;
-				int lead = 0;
+				matrix	res = *this;
+				int		r = 0;
 
-				for (int r = 0; r < Rows; ++r)
+				for (int lead = 0; lead < Cols && r < Rows; ++lead)
 				{
-					if (lead >= Cols)
-						return res;
-					int i = r;
-					while (res[i][lead] == 0)
+					int	pivot = r;
+					for (int i = r + 1; i < Rows; ++i)
 					{
-						if (++i == Rows)
-						{
-							i = r;
-							if (++lead == Cols)
-								return res;
-						}
+						T	cand = res[i][lead] < 0 ? -res[i][lead] : res[i][lead];
+						T	best = res[pivot][lead] < 0 ? -res[pivot][lead] : res[pivot][lead];
+						if (cand > best)
+							pivot = i;
 					}
 
-					if (i != r)
-						for (int k = 0; k < Cols; ++k)
-							std::swap(res[i][k], res[r][k]);
+					if (is_zero(res[pivot][lead]))
+					{
+						for (int i = r; i < Rows; ++i)
+							res[i][lead] = T{};
+						continue ;
+					}
 
-					T d = res[r][lead];
-					if (d != 0)
-						for (int j = 0; j < Cols; ++j)
-							res[r][j] /= d;
+					if (pivot != r)
+						for (int k = 0; k < Cols; ++k)
+							std::swap(res[pivot][k], res[r][k]);
+
+					T	d = res[r][lead];
+					for (int j = 0; j < Cols; ++j)
+						res[r][j] /= d;
 
 					for (int k = 0; k < Rows; ++k)
 					{
 						if (k != r)
 						{
-							T factor = res[k][lead];
+							T	factor = res[k][lead];
 							for (int j = 0; j < Cols; ++j)
 								res[k][j] = std::fma(-factor, res[r][j], res[k][j]);
+							res[k][lead] = T{};
 						}
 					}
-					lead++;
+					++r;
 				}
 				return res;
 			}
@@ -377,7 +387,7 @@ namespace	ft
 				{
 					for (int j = 0; j < Cols; ++j)
 					{
-						if (re[i][j] >= 1e-6 || re[i][j] <= -1e-6)
+						if (!is_zero(re[i][j]))
 						{
 							res += 1;
 							break ;
