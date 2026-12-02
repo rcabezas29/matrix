@@ -103,8 +103,10 @@ namespace	ft
 
 			void	normalize(void)
 			{
+				T	n = this->norm();
+
 				for (int i = 0; i < Rows; ++i)
-					this->_m[i][0] /= this->norm();
+					this->_m[i][0] /= n;
 			}
 
 			template <int R = Rows, typename std::enable_if<R == 3, int>::type = 0>
