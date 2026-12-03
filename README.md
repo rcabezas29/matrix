@@ -118,6 +118,9 @@ make               # builds ./matrix (main.cpp + tests/)
 ./matrix           # runs the whole test suite
 ./matrix ex04 ex12 # runs only the listed exercises
 ./matrix regressions
+./matrix bench     # runs only the complexity benchmark
+./matrix -q        # prints only failing checks, the benchmark and the summary
+./matrix --no-bench --no-color
 make test          # builds and runs everything
 make clean         # removes object and dependency files
 make fclean        # also removes the binary
@@ -139,11 +142,25 @@ test suite (no external framework) found in `tests/`:
 | `tests/ex07_09.cpp`     | ex07 to ex09 |
 | `tests/ex10_13.cpp`     | ex10 to ex13 |
 | `tests/regressions.cpp` | One block per fixed bug (issues #1 to #6) |
+| `tests/bench.cpp`       | Complexity benchmark of every operation |
 
 Each exercise starts with the subject's examples, followed by extra cases
 (non-square shapes, identities such as `A · A⁻¹ = I`, singular matrices).
-Every check prints one `[OK]` or `[KO]` line with the computed value, and the
-run ends with a summary. Floating-point results are compared with a tolerance
+Every check prints one line, a green `✔` with the computed value or a red `✘`
+with the expected and actual values, grouped under one header per exercise. Each
+exercise ends with its pass count and run time.
+
+After the checks, a benchmark times every operation on inputs of doubling size
+(vectors of 256 to 4096 coordinates, matrices of 4 × 4 to 64 × 64), fits the
+growth exponent `k` of `time ~ nᵏ`, and compares it with the subject's limit
+(for example `O(n³)` for the determinant). Only the growth is checked, since
+absolute times depend on the machine and on the `-O0` + AddressSanitizer build.
+A growth above the limit is shown as a yellow warning and does not change the
+exit status; an operation that gets too slow skips its larger sizes.
+
+The run ends with a summary table: pass count and time per exercise, a progress
+bar, and the list of failing suites, if any. Colors are turned off when stdout
+is not a terminal, when `NO_COLOR` is set, or with `--no-color`. Floating-point results are compared with a tolerance
 (`1e-5` by default). The exit status is 0 when every check passes and 1
 otherwise.
 

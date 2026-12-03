@@ -18,3 +18,8 @@ void	test_ex11(void);
 void	test_ex12(void);
 void	test_ex13(void);
 void	test_regressions(void);
+
+//	Complexity benchmark (tests/bench.cpp). bench_warnings() is the number
+//	of operations that grew faster than the subject's limit.
+void	test_bench(void);
+int		bench_warnings(void);
