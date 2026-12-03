@@ -11,7 +11,8 @@ SRCS = main.cpp \
 	tests/ex03_06.cpp \
 	tests/ex07_09.cpp \
 	tests/ex10_13.cpp \
-	tests/regressions.cpp
+	tests/regressions.cpp \
+	tests/bench.cpp
 
 OBJS = $(SRCS:.cpp=.o)
 DEPS = $(SRCS:.cpp=.d)
