@@ -56,6 +56,47 @@ void	test_ex11(void)
 		mat3{{4., 7., 20.}, {8., 5., -2.}, {7., 6., 1.}}.determinant(), 174.f, 1e-3f);
 	test::check_near("det(A^T) equals det(A)",
 		mat3{{8., 5., -2.}, {4., 7., 20.}, {7., 6., 1.}}.transpose().determinant(), -174.f, 1e-3f);
+
+	// Gaussian elimination: pivoting, sign tracking and edge cases.
+	test::check_near("zero in the first pivot needs a row swap",
+		mat3{{0., 2., 1.}, {1., 0., 0.}, {0., 0., 3.}}.determinant(), -6.f);
+	test::check_near("det of an even 4x4 permutation is 1", mat4{
+		{0., 1., 0., 0.},
+		{1., 0., 0., 0.},
+		{0., 0., 0., 1.},
+		{0., 0., 1., 0.}
+	}.determinant(), 1.f);
+	test::check_near("det of an odd 3x3 permutation is -1",
+		mat3{{0., 0., 1.}, {0., 1., 0.}, {1., 0., 0.}}.determinant(), -1.f);
+	test::check_near("det with a zero row is 0", mat3{{1., 2., 3.}, {0., 0., 0.}, {4., 5., 6.}}.determinant(), 0.f);
+	test::check_near("det with a zero column is 0", mat3{{0., 2., 3.}, {0., 5., 1.}, {0., 8., 9.}}.determinant(), 0.f);
+	test::check_near("det of the zero matrix is 0", mat4{}.determinant(), 0.f);
+	test::check_near("det of an upper triangular 4x4 is the diagonal product", mat4{
+		{2., 9., -4., 7.},
+		{0., -3., 5., 1.},
+		{0., 0., 0.5, 6.},
+		{0., 0., 0., 4.}
+	}.determinant(), -12.f, 1e-4f);
+	test::check("det of a tiny but invertible matrix is not 0",
+		mat3{{1e-3f, 0., 0.}, {0., 1e-3f, 0.}, {0., 0., 1e-3f}}.determinant() != 0.f);
+
+	mat3	a = {{2., -1., 0.}, {1., 3., 2.}, {0., 1., 4.}};
+	mat3	b = {{1., 2., 0.}, {0., 1., -1.}, {3., 0., 2.}};
+	test::check_near("det(AB) equals det(A) * det(B)",
+		(a * b).determinant(), a.determinant() * b.determinant(), 1e-3f);
+	test::check_near("det(kA) equals k^n * det(A)", (a * 2.f).determinant(), 8.f * a.determinant(), 1e-3f);
+
+	test::check_near("det works with double",
+		ft::matrix<double, 3, 3>{{8., 5., -2.}, {4., 7., 20.}, {7., 6., 1.}}.determinant(), -174., 1e-9);
+
+	ft::matrix<double, 8, 8>	big;
+	for (int i = 0; i < 8; ++i)
+		big[i][(i + 1) % 8] = 2.;
+	test::check_near("det of an 8x8 cyclic shift times 2 is -256", big.determinant(), -256., 1e-9);
+
+	mat3	src = {{0., 2., 1.}, {1., 0., 0.}, {0., 0., 3.}};
+	src.determinant();
+	test::check("determinant does not modify its input", src == mat3{{0., 2., 1.}, {1., 0., 0.}, {0., 0., 3.}});
 }
 
 void	test_ex12(void)

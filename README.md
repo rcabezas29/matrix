@@ -730,19 +730,25 @@ std::cout << c.row_echelon();
 which the linear map scales volumes. It is zero exactly when the matrix is
 singular (not invertible), and negative when the map flips orientation.
 
-**Math.** The library uses Laplace (cofactor) expansion along the first column:
+**Math.** The library uses Gaussian elimination with partial pivoting. A copy
+of the matrix is reduced to upper triangular form `U` with two row operations:
+
+- adding a multiple of one row to another, which leaves the determinant
+  unchanged;
+- swapping two rows, which flips its sign.
+
+The determinant of a triangular matrix is the product of its diagonal, so
 
 ```
-det([a])         = a
-det([[a, b],
-     [c, d]])    = ad − bc
-det(A)           = Σⱼ (−1)ʲ · Aⱼ₀ · det(Mⱼ₀)        for n > 2
+det(A) = (−1)ˢ · U₀₀ · U₁₁ · … · Uₙ₋₁,ₙ₋₁
 ```
 
-where `Mⱼ₀` is the `(n−1) × (n−1)` minor obtained by removing row `j` and
-column 0. Recursion stops at the 2 × 2 case, computed with one `std::fma`. The
-sizes of the minors are template parameters, so each level of the recursion is
-a separate instantiation resolved at compile time.
+where `s` is the number of row swaps. For each column, the row with the largest
+absolute value at or below the diagonal is chosen as the pivot, which keeps the
+multipliers at most 1 in magnitude and limits rounding error. If every candidate
+is exactly zero, the column has no pivot, the matrix is singular, and the
+function returns 0 straight away. Row updates use `std::fma`, the only math
+function the subject allows for this exercise.
 
 **Signature.**
 
@@ -751,10 +757,9 @@ a separate instantiation resolved at compile time.
 T matrix::determinant() const;
 ```
 
-**Complexity.** Cofactor expansion is O(n!) in time and O(n²) in space. That is
-fine for the 1 × 1 to 4 × 4 matrices the subject tests, but above the subject's
-O(n³) limit for general `n`. Switching to Gaussian elimination (product of the
-pivots, with a sign flip per row swap) to reach O(n³) is tracked in issue #8.
+**Complexity.** O(n³) time: for each of the `n` columns, every row below the
+pivot is updated across the remaining columns. O(n²) space: one copy of the
+matrix. Both are within the subject's limits.
 
 **Example.**
 
@@ -954,7 +959,7 @@ No complexity limit.
 | 08 | Trace                  | `matrix::trace`                       | O(n)             | O(n) / N/A                   | Done |
 | 09 | Transpose              | `matrix::transpose`                   | O(nm)            | O(nm) / O(nm)                | Done |
 | 10 | Row-echelon form       | `matrix::row_echelon`                 | O(n³)            | O(n³) / O(n²)                | Done |
-| 11 | Determinant            | `matrix::determinant`                 | O(n!)            | O(n³) / O(n²)                | Done (complexity, issue #8) |
+| 11 | Determinant            | `matrix::determinant`                 | O(n³)            | O(n³) / O(n²)                | Done |
 | 12 | Inverse                | `matrix::inverse`                     | O(n³)            | O(n³) / O(n²)                | Done |
 | 13 | Rank                   | `matrix::rank`                        | O(n³)            | O(n³) / N/A                  | Done |
 | 14 | Projection (bonus)     | `ft::projection`                      | O(1)             | N/A                          | Not implemented |
