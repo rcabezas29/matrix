@@ -110,19 +110,38 @@ library uses only:
 Requirements: a C++17 compiler (`g++` or `clang++`) and `make`.
 
 ```sh
-make        # builds ./matrix from main.cpp
-./matrix    # runs the demo of every exercise
-make clean  # removes object files
-make fclean # removes object files and the binary
-make re     # fclean + all
+make               # builds ./matrix (main.cpp + tests/)
+./matrix           # runs the whole test suite
+./matrix ex04 ex12 # runs only the listed exercises
+./matrix regressions
+make test          # builds and runs everything
+make clean         # removes object and dependency files
+make fclean        # also removes the binary
+make re            # fclean + all
 ```
 
-The Makefile compiles with `-Wall -Werror -Wextra -Wpedantic -Wshadow -g3
--fsanitize=address`, so the demo also runs under AddressSanitizer.
+The Makefile compiles with `-Wall -Werror -Wextra -Wpedantic -Wshadow
+-std=c++17 -g3 -fsanitize=address`, so the tests also run under
+AddressSanitizer.
 
-`main.cpp` is the test program the subject requires. It is split into one block
-per exercise and prints each result so it can be compared with the expected
-output in the subject.
+`main.cpp` is the test program the subject requires. It runs a self-contained
+test suite (no external framework) found in `tests/`:
+
+| File                    | Covers |
+|-------------------------|--------|
+| `tests/tester.hpp`      | Check helpers (`check_near`, `check_matrix`, `check_throws`, …) |
+| `tests/ex00_02.cpp`     | ex00 to ex02 |
+| `tests/ex03_06.cpp`     | ex03 to ex06 |
+| `tests/ex07_09.cpp`     | ex07 to ex09 |
+| `tests/ex10_13.cpp`     | ex10 to ex13 |
+| `tests/regressions.cpp` | One block per fixed bug (issues #1 to #6) |
+
+Each exercise starts with the subject's examples, followed by extra cases
+(non-square shapes, identities such as `A · A⁻¹ = I`, singular matrices).
+Every check prints one `[OK]` or `[KO]` line with the computed value, and the
+run ends with a summary. Floating-point results are compared with a tolerance
+(`1e-5` by default). The exit status is 0 when every check passes and 1
+otherwise.
 
 ### Using the library in your own code
 
