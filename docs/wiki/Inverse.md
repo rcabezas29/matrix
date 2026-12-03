@@ -56,7 +56,7 @@ has no pivot along the way, $A$ is singular and has no inverse. Cost: $O(n^3)$.
 
 ### Adjugate formula
 
-$A^{-1} = \frac{1}{\det A} \operatorname{adj}(A)$, where the adjugate is the
+$A^{-1} = \frac{1}{\det A} \mathrm{adj}(A)$, where the adjugate is the
 transpose of the matrix of cofactors. Elegant, and the 2 × 2 formula is a
 special case, but too slow for large matrices.
 

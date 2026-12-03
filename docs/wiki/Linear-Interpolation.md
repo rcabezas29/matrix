@@ -11,7 +11,7 @@ exactly halfway.
 For $t \in [0, 1]$:
 
 ```math
-\operatorname{lerp}(u, v, t) = (1 - t)\,u + t\,v = u + t\,(v - u).
+\mathrm{lerp}(u, v, t) = (1 - t)\,u + t\,v = u + t\,(v - u).
 ```
 
 Both forms are equal. The second one reads "start at $u$ and walk a fraction
@@ -30,18 +30,18 @@ colors.
 ## Worked examples
 
 ```math
-\operatorname{lerp}(0, 1, 0.5) = 0.5, \qquad
-\operatorname{lerp}(21, 42, 0.3) = 21 + 0.3 \times 21 = 27.3
+\mathrm{lerp}(0, 1, 0.5) = 0.5, \qquad
+\mathrm{lerp}(21, 42, 0.3) = 21 + 0.3 \times 21 = 27.3
 ```
 
 ```math
-\operatorname{lerp}\!\left(\begin{pmatrix} 2 \\ 1 \end{pmatrix}, \begin{pmatrix} 4 \\ 2 \end{pmatrix}, 0.3\right)
+\mathrm{lerp}\!\left(\begin{pmatrix} 2 \\ 1 \end{pmatrix}, \begin{pmatrix} 4 \\ 2 \end{pmatrix}, 0.3\right)
 = \begin{pmatrix} 2 \\ 1 \end{pmatrix} + 0.3 \begin{pmatrix} 2 \\ 1 \end{pmatrix}
 = \begin{pmatrix} 2.6 \\ 1.3 \end{pmatrix}
 ```
 
 ```math
-\operatorname{lerp}\!\left(\begin{pmatrix} 2 & 1 \\ 3 & 4 \end{pmatrix}, \begin{pmatrix} 20 & 10 \\ 30 & 40 \end{pmatrix}, 0.5\right)
+\mathrm{lerp}\!\left(\begin{pmatrix} 2 & 1 \\ 3 & 4 \end{pmatrix}, \begin{pmatrix} 20 & 10 \\ 30 & 40 \end{pmatrix}, 0.5\right)
 = \begin{pmatrix} 11 & 5.5 \\ 16.5 & 22 \end{pmatrix}
 ```
 
@@ -55,7 +55,7 @@ colors.
   For $t < 0$ or $t > 1$ you **extrapolate** along the same line.
 - As a function of $t$ it moves at **constant speed** (the straight blue line in
   the right-hand plot). Feeding it an eased $t$, such as
-  $\operatorname{smoothstep}(t) = 3t^2 - 2t^3$, gives a motion that starts and
+  $\mathrm{smoothstep}(t) = 3t^2 - 2t^3$, gives a motion that starts and
   stops gently (the orange curve).
 - The inverse question, "what $t$ gives this value?", is
   $t = (x - u) / (v - u)$ (for scalars), often called *inverse lerp*.

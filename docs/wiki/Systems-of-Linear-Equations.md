@@ -47,7 +47,7 @@ so is every point on the line through them.)
 | infinitely many | the same line twice | a column without pivot: a free variable |
 
 For a square $A$, "exactly one solution for every $b$" is the same as
-"$\det A \ne 0$", "$A$ is invertible" and "$\operatorname{rank} A = n$".
+"$\det A \ne 0$", "$A$ is invertible" and "$\mathrm{rank} A = n$".
 
 ## Solving: elimination
 

@@ -11,17 +11,17 @@ rank-1 matrix collapses it onto a line.
 
 ## Equivalent definitions
 
-All of these give the same number $\operatorname{rank}(A)$:
+All of these give the same number $\mathrm{rank}(A)$:
 
 - the dimension of the **image** (column space) of $A$;
 - the maximum number of **linearly independent columns**;
 - the maximum number of **linearly independent rows** (so
-  $\operatorname{rank} A = \operatorname{rank} A^T$, which is not obvious!);
+  $\mathrm{rank} A = \mathrm{rank} A^T$, which is not obvious!);
 - the number of **pivots** (non-zero rows) in its
   [row-echelon form](Row-Echelon-Form.md). This is how you compute it, in
   $O(n^3)$.
 
-For an $m \times n$ matrix, $\operatorname{rank} A \le \min(m, n)$. If equality
+For an $m \times n$ matrix, $\mathrm{rank} A \le \min(m, n)$. If equality
 holds the matrix has **full rank**; otherwise it is **rank-deficient**.
 
 ## Rank–nullity theorem
@@ -31,7 +31,7 @@ $\ker A = \{x : Ax = 0\}$, the directions that are crushed to zero. The
 dimensions add up:
 
 ```math
-\operatorname{rank}(A) + \dim \ker(A) = n \quad (\text{number of columns}).
+\mathrm{rank}(A) + \dim \ker(A) = n \quad (\text{number of columns}).
 ```
 
 In the rank-2 picture, one direction (the kernel) is crushed and two survive:
@@ -40,11 +40,11 @@ $2 + 1 = 3$.
 ## Worked examples (from the subject)
 
 ```math
-\operatorname{rank}\begin{pmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 1 \end{pmatrix} = 3,
+\mathrm{rank}\begin{pmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 1 \end{pmatrix} = 3,
 \qquad
-\operatorname{rank}\begin{pmatrix} 1 & 2 & 0 & 0 \\ 2 & 4 & 0 & 0 \\ -1 & 2 & 1 & 1 \end{pmatrix} = 2,
+\mathrm{rank}\begin{pmatrix} 1 & 2 & 0 & 0 \\ 2 & 4 & 0 & 0 \\ -1 & 2 & 1 & 1 \end{pmatrix} = 2,
 \qquad
-\operatorname{rank}\begin{pmatrix} 8 & 5 & -2 \\ 4 & 7 & 20 \\ 7 & 6 & 1 \\ 21 & 18 & 7 \end{pmatrix} = 3.
+\mathrm{rank}\begin{pmatrix} 8 & 5 & -2 \\ 4 & 7 & 20 \\ 7 & 6 & 1 \\ 21 & 18 & 7 \end{pmatrix} = 3.
 ```
 
 In the middle one, row 2 is twice row 1, so only two rows are independent.
@@ -56,17 +56,17 @@ most 3, and it reaches it.
 For $Ax = b$ with $A$ of size $m \times n$
 (see [Systems of linear equations](Systems-of-Linear-Equations.md)):
 
-- a solution exists $\iff \operatorname{rank}(A) = \operatorname{rank}([A \mid b])$
+- a solution exists $\iff \mathrm{rank}(A) = \mathrm{rank}([A \mid b])$
   ($b$ is in the column space);
-- if it exists, it is unique $\iff \operatorname{rank}(A) = n$ (no free variables);
-- a square matrix is invertible $\iff \operatorname{rank}(A) = n \iff \det A \ne 0$.
+- if it exists, it is unique $\iff \mathrm{rank}(A) = n$ (no free variables);
+- a square matrix is invertible $\iff \mathrm{rank}(A) = n \iff \det A \ne 0$.
 
 ## Properties
 
-- $\operatorname{rank}(AB) \le \min(\operatorname{rank} A, \operatorname{rank} B)$:
+- $\mathrm{rank}(AB) \le \min(\mathrm{rank} A, \mathrm{rank} B)$:
   a chain of maps can never recover dimensions lost along the way.
 - Multiplying by an invertible matrix doesn't change the rank.
-- $\operatorname{rank}(A^T A) = \operatorname{rank}(A)$.
+- $\mathrm{rank}(A^T A) = \mathrm{rank}(A)$.
 - A matrix of rank $r$ can be written as a sum of $r$ "outer products"
   $u_i v_i^T$, and no fewer.
 

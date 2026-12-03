@@ -90,7 +90,7 @@ diagonal**:
 - $\det(kA) = k^n \det A$ for an $n \times n$ matrix (careful: not $k \det A$).
 - Swapping two rows (or columns) flips the sign; a repeated or zero row gives 0.
 - $\det A \ne 0 \iff A$ is invertible $\iff$ its columns are linearly
-  independent $\iff \operatorname{rank} A = n$.
+  independent $\iff \mathrm{rank} A = n$.
 - $\det A$ is the **product of the eigenvalues** (while the [trace](Trace.md)
   is their sum).
 

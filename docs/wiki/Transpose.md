@@ -40,7 +40,7 @@ u \cdot v = u^T v = \begin{pmatrix} u_1 & \cdots & u_n \end{pmatrix} \begin{pmat
 - $(A^T)^T = A$.
 - $(A + B)^T = A^T + B^T$ and $(kA)^T = k A^T$.
 - $(AB)^T = B^T A^T$: the order **reverses** (like taking off socks and shoes).
-- $\det(A^T) = \det(A)$ and $\operatorname{rank}(A^T) = \operatorname{rank}(A)$:
+- $\det(A^T) = \det(A)$ and $\mathrm{rank}(A^T) = \mathrm{rank}(A)$:
   a matrix has as many independent rows as independent columns.
 - $(A^{-1})^T = (A^T)^{-1}$.
 - **The key geometric fact**: $(Au) \cdot v = u \cdot (A^T v)$. The transpose

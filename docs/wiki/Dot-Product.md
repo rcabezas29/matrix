@@ -65,7 +65,7 @@ are perpendicular.
   It guarantees the [cosine](Cosine.md) stays in $[-1, 1]$.
 - **Projection**: the component of $u$ along $v$ is
   ```math
-  \operatorname{proj}_v(u) = \frac{u \cdot v}{v \cdot v}\, v .
+  \mathrm{proj}_v(u) = \frac{u \cdot v}{v \cdot v}\, v .
   ```
 - Cost: $n$ multiplications and $n - 1$ additions, so $O(n)$ (a chain of
   `fma`s).
