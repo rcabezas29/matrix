@@ -25,40 +25,6 @@ namespace	ft
 				return x < epsilon && x > -epsilon;
 			}
 
-			template <int N>
-			typename std::enable_if<N == 1, T>::type
-			determinant_helper(const matrix<T, N, N>& mat) const
-			{
-				return mat[0][0];
-			}
-
-			template <int N>
-			typename std::enable_if<N == 2, T>::type
-			determinant_helper(const matrix<T, N, N>& mat) const
-			{
-				return std::fma(mat[0][0], mat[1][1], -(mat[1][0] * mat[0][1]));
-			}
-
-			template <int N>
-			typename std::enable_if<(N > 2), T>::type
-			determinant_helper(const matrix<T, N, N>& mat) const
-			{
-				T	det = T{};
-				for (int col = 0; col < N; ++col)
-				{
-					matrix<T, N - 1, N - 1> submatrix;
-					for (int subCol = 0; subCol < N - 1; ++subCol)
-						for (int subRow = 0; subRow < N - 1; ++subRow)
-							submatrix[subCol][subRow] = mat[subCol < col ? subCol : subCol + 1][subRow + 1];
-					T	subDet = determinant_helper(submatrix);
-					if (col % 2 == 0)
-						det = std::fma(mat[col][0], subDet, det);
-					else
-						det = std::fma(-mat[col][0], subDet, det);
-				}
-				return det;
-			}
-
 		public:
 			matrix(void)
 			{
@@ -266,7 +232,39 @@ namespace	ft
 			template <int R = Rows, int C = Cols, typename std::enable_if<R == C, int>::type = 0>
 			T	determinant(void) const
 			{
-				return this->determinant_helper(*this);
+				// Gaussian elimination with partial pivoting: reduce a copy to
+				// upper triangular form, then multiply the diagonal. Each row swap
+				// flips the sign. O(n^3) time, O(n^2) space.
+				matrix	u = *this;
+				T		det = T(1);
+
+				for (int col = 0; col < Rows; ++col)
+				{
+					int	pivot = col;
+					for (int i = col + 1; i < Rows; ++i)
+						if (abs_val(u[i][col]) > abs_val(u[pivot][col]))
+							pivot = i;
+
+					if (u[pivot][col] == T{})
+						return T{};
+
+					if (pivot != col)
+					{
+						for (int k = col; k < Cols; ++k)
+							std::swap(u[pivot][k], u[col][k]);
+						det = -det;
+					}
+
+					for (int i = col + 1; i < Rows; ++i)
+					{
+						T	factor = u[i][col] / u[col][col];
+						for (int k = col + 1; k < Cols; ++k)
+							u[i][k] = std::fma(-factor, u[col][k], u[i][k]);
+						u[i][col] = T{};
+					}
+					det *= u[col][col];
+				}
+				return det;
 			}
 
 			template <int R = Rows, int C = Cols, typename std::enable_if<R == C, int>::type = 0>
