@@ -100,7 +100,7 @@ The subject restricts which `<cmath>` functions each exercise may use. The
 library uses only:
 
 - `std::fma` (fused multiply-add), only in the exercises that allow it;
-- `std::pow(x, 0.5)` for the square root in the Euclidean norm (ex04 allows `pow`);
+- `std::sqrt` for the Euclidean norm (ex04 allows `pow`, and `sqrt(x)` is `pow(x, 0.5)`, kept as `sqrt` for readability);
 - `std::max` for the infinity norm (ex04 allows `max`).
 
 Absolute values come from a hand-written `abs_val` helper (`x < 0 ? -x : x`),
@@ -422,7 +422,7 @@ std::cout << a.dot_product(a);   // 2
 
 The 1-norm takes the absolute value of **each** coordinate before summing, so
 `‖(−1, −2)‖₁ = 3`. The Euclidean norm accumulates the squares with `std::fma`
-then takes the square root as `std::pow(sum, 0.5)`. The infinity norm uses
+then takes the square root with `std::sqrt`. The infinity norm uses
 `std::max`.
 
 **Signatures.**

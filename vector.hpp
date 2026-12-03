@@ -77,7 +77,7 @@ namespace	ft
 
 				for (size_t i = 0; i < Rows; ++i)
 					sum_of_squares = std::fma(this->_m[i][0], this->_m[i][0], sum_of_squares);
-				return std::pow(sum_of_squares, T(0.5));
+				return std::sqrt(sum_of_squares);
 			}
 
 			T	norm_1(void) const
