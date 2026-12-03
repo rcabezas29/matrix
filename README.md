@@ -13,6 +13,9 @@ vector space operations, linear combination, interpolation, dot product, norms,
 cosine, cross product, matrix multiplication, trace, transpose, row-echelon
 form, determinant, inverse and rank.
 
+> **Want the maths rather than the code?** The [linear algebra wiki](docs/wiki/Home.md)
+> explains every exercise with intuition, worked examples, figures and real-world uses.
+
 ---
 
 ## Table of contents
