@@ -6,7 +6,7 @@
 #include "tests/tests.hpp"
 
 //
-//	Test suite for every exercise of the subject (ex00 to ex13), plus
+//	Test suite for every exercise of the subject (ex00 to ex14), plus
 //	regression cases for the bugs fixed after the subject audit, and a
 //	benchmark that checks how each operation grows with the input size.
 //
@@ -57,6 +57,7 @@ static const suite	g_suites[] = {
 	{"ex11", "Determinant", test_ex11},
 	{"ex12", "Inverse", test_ex12},
 	{"ex13", "Rank", test_ex13},
+	{"ex14", "Projection matrix", test_ex14},
 	{"regressions", "Fixed bugs", test_regressions},
 };
 

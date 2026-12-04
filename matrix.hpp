@@ -425,4 +425,19 @@ namespace	ft
 	{
 		return (v - u) * t + u;
 	}
+
+	//	Perspective projection, stored in column-major order (proj[col][row])
+	//	because that is what the display program reads.
+	inline matrix<float, 4, 4>	projection(float fov, float ratio, float near, float far)
+	{
+		matrix<float, 4, 4>	proj;
+		const float				f = 1.0f / std::tan(fov / 2.0f);
+
+		proj[0][0] = f / ratio;
+		proj[1][1] = f;
+		proj[2][2] = far / (near - far);
+		proj[3][2] = far * near / (near - far);
+		proj[2][3] = -1.0f;
+		return proj;
+	}
 };

@@ -104,7 +104,8 @@ library uses only:
 
 - `std::fma` (fused multiply-add), only in the exercises that allow it;
 - `std::sqrt` for the Euclidean norm (ex04 allows `pow`, and `sqrt(x)` is `pow(x, 0.5)`, kept as `sqrt` for readability);
-- `std::max` for the infinity norm (ex04 allows `max`).
+- `std::max` for the infinity norm (ex04 allows `max`);
+- `std::tan` for the field of view of the projection matrix (ex14 allows `tan`).
 
 Absolute values come from a hand-written `abs_val` helper (`x < 0 ? -x : x`),
 and the exercises that allow no functions (ex00 scaling, ex08, ex09, ex10, ex13)
@@ -144,6 +145,7 @@ test suite (no external framework) found in `tests/`:
 | `tests/ex03_06.cpp`     | ex03 to ex06 |
 | `tests/ex07_09.cpp`     | ex07 to ex09 |
 | `tests/ex10_13.cpp`     | ex10 to ex13 |
+| `tests/ex14.cpp`        | ex14 (projection matrix bonus) |
 | `tests/regressions.cpp` | One block per fixed bug (issues #1 to #6) |
 | `tests/bench.cpp`       | Complexity benchmark of every operation |
 
@@ -263,6 +265,7 @@ Everything from `matrix<T, N, 1>`, plus:
 | `ft::linear_combination<T, N>({u1, u2, …}, {a1, a2, …})` | [ex01](#ex01--linear-combination) |
 | `ft::lerp(u, v, t)` (scalars and matrices/vectors) | [ex02](#ex02--linear-interpolation) |
 | `ft::angle_cos(u, v)`                            | [ex05](#ex05--cosine) |
+| `ft::projection(fov, ratio, near, far)`          | [ex14](#ex14--bonus-projection-matrix) |
 
 ---
 
@@ -893,13 +896,11 @@ std::cout << c.rank();   // 3
 
 ### ex14 — Bonus: projection matrix
 
-> **Not implemented yet.**
-
-**What it should compute.** A 4 × 4 perspective projection matrix, the
+**What it computes.** A 4 × 4 perspective projection matrix, the
 "camera-to-screen" matrix `P` of the rendering pipeline `s = P · V · M · p`,
 built from:
 
-- `fov`: field-of-view angle of the vision cone;
+- `fov`: vertical field-of-view angle of the vision cone, in radians;
 - `ratio`: window width / height;
 - `near`, `far`: distances of the near and far clipping planes.
 
@@ -914,15 +915,34 @@ P =  ⎢ 0        f        0                    0                  ⎥
      ⎣ 0        0       −1                    0                  ⎦
 ```
 
-The display program expects the matrix in **column-major** order.
+The display program expects the matrix in **column-major** order, so
+`ft::projection` returns `Pᵀ`: element `[i][j]` holds `P` at row `j`, column
+`i`, and printing it row by row gives the 16 numbers column by column. To apply
+it to a camera-space point yourself, use `projection(...).transpose() * p`.
 
-**Planned signature.**
+**Signature.**
 
 ```cpp
 ft::matrix<float, 4, 4> ft::projection(float fov, float ratio, float near, float far);
 ```
 
-Allowed functions: `tan` and `fma`. No complexity limit.
+**Example.**
+
+```cpp
+// fov = 90° gives f = 1 / tan(45°) = 1
+std::cout << ft::projection(M_PI / 2, 1., 1., 10.);
+// [1 0 0 0 ]
+// [0 1 0 0 ]
+// [0 0 -1.11111 -1 ]
+// [0 0 -1.11111 0 ]
+```
+
+The tests also check the matrix through its effect on points: the near plane
+maps to depth 0 and the far plane to 1, the edges of the field of view map to
+±1, and a point twice as far away appears half as big.
+
+**Complexity.** Time O(1), space O(1). Allowed functions: `tan` and `fma`. No
+complexity limit.
 
 ### ex15 — Bonus: complex vector spaces
 
@@ -982,5 +1002,5 @@ No complexity limit.
 | 11 | Determinant            | `matrix::determinant`                 | O(n³)            | O(n³) / O(n²)                | Done |
 | 12 | Inverse                | `matrix::inverse`                     | O(n³)            | O(n³) / O(n²)                | Done |
 | 13 | Rank                   | `matrix::rank`                        | O(n³)            | O(n³) / N/A                  | Done |
-| 14 | Projection (bonus)     | `ft::projection`                      | O(1)             | N/A                          | Not implemented |
+| 14 | Projection (bonus)     | `ft::projection`                      | O(1)             | N/A                          | Done |
 | 15 | Complex numbers (bonus)| `T = std::complex<float>`             | —                | N/A                          | Not implemented |
